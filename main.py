@@ -4,7 +4,7 @@ import pygame
 import time
 from settings import *
 from maze import compute_reachable, is_intersection
-from audio import good_sound, bad_sound, beep_sound, wall_sound, win_sound
+from audio import play_background, play_intersection, play_win
 from speech import speak
 
 pygame.init()
@@ -105,15 +105,15 @@ while running:
                         player = [nx, ny]
 
                         if reachable[nx][ny]:
-                            good_sound.play()
+                            play_background("correct")
                         else:
-                            bad_sound.play()
+                            play_background("wrong")
 
                         if is_intersection(MAZE, nx, ny):
-                            beep_sound.play()
+                            play_intersection()
 
                         if player == goal and not game_won:
-                            win_sound.play()
+                            play_win()
                             end_time = time.time()
                             game_won = True
 
@@ -125,7 +125,7 @@ while running:
                             speak(f"You reached the goal in {elapsed_time:.0f} seconds. Your score is {score}")
 
                     else:
-                        wall_sound.play()
+                        pass
 
     draw()
     pygame.display.flip()

@@ -1,27 +1,51 @@
 # audio.py
 
 import pygame
-import numpy as np
 
-pygame.mixer.init(frequency=44100, size=-16, channels=1)
+pygame.mixer.init()
 
-def generate_tone(frequency, duration=0.2, volume=0.5):
-    sample_rate = 44100
-    n_samples = int(sample_rate * duration)
+# 🎵 Background music (looping)
+correct_music = pygame.mixer.Sound("sounds/correct.mp3")
+wrong_music = pygame.mixer.Sound("sounds/wrong.mp3")
 
-    t = np.linspace(0, duration, n_samples, False)
-    tone = np.sin(frequency * t * 2 * np.pi)
+# 🔔 Sound effects
+intersection_sound = pygame.mixer.Sound("sounds/intersection.wav")
+win_sound = pygame.mixer.Sound("sounds/completion.wav")
 
-    tone = (tone * 32767 * volume).astype(np.int16)
+# Volumes
+correct_music.set_volume(5)
+wrong_music.set_volume(0.5)
+intersection_sound.set_volume(0.7)
+win_sound.set_volume(0.8)
 
-    # 🔥 Convert to stereo (duplicate channel)
-    stereo_tone = np.column_stack((tone, tone))
+# 🎧 Dedicated channels
+bg_channel = pygame.mixer.Channel(0)   # background
+sfx_channel = pygame.mixer.Channel(1)  # effects
 
-    return pygame.sndarray.make_sound(stereo_tone)
+current_state = None  # "correct" or "wrong"
 
-# Sounds
-good_sound = generate_tone(800)   # pleasant
-bad_sound = generate_tone(200)    # low tone
-beep_sound = generate_tone(1200, 0.1)
-wall_sound = generate_tone(100, 0.1)
-win_sound = generate_tone(1500, 0.5)
+def play_background(state):
+    global current_state
+
+    if state == current_state:
+        return
+
+    # Stop ONLY background channel
+    bg_channel.stop()
+
+    if state == "correct":
+        bg_channel.play(correct_music, loops=-1)
+    else:
+        bg_channel.play(wrong_music, loops=-1)
+
+    current_state = state
+
+
+def play_intersection():
+    sfx_channel.play(intersection_sound)
+
+
+def play_win():
+    # Stop background when game ends
+    bg_channel.stop()
+    sfx_channel.play(win_sound)
