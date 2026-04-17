@@ -27,6 +27,7 @@ game_won = False
 score = 0
 
 reachable = compute_reachable(MAZE, goal)
+play_background("correct")
 
 directions = {
     pygame.K_UP: (-1,0),
@@ -93,6 +94,8 @@ while running:
                 end_time = None
                 game_won = False
                 score = 0
+
+                play_background("correct")  # 🔥 add this
 
             if event.key in directions:
                 if game_won:
