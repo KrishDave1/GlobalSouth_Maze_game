@@ -1,22 +1,40 @@
 # main.py
 
+import sys
 import pygame
 import time
 from settings import *
-from maze import compute_reachable, is_intersection
-from audio import play_background, play_intersection, play_win
+from maze import compute_distances, is_intersection
+from audio import play_background, play_intersection, play_win, play_thud
 from speech import speak
+
+level_choice = "easy"
+if len(sys.argv) > 1 and sys.argv[1].lower() in LEVELS:
+    level_choice = sys.argv[1].lower()
+else:
+    print("Usage: python main.py [easy|medium|hard|expert|master]")
+    print(f"Defaulting to {level_choice} level.")
+
+MAZE = LEVELS[level_choice]["maze"]
+START = LEVELS[level_choice]["start"]
+GOAL = LEVELS[level_choice]["goal"]
 
 pygame.init()
 
 font = pygame.font.SysFont(None, 36)
 
 rows, cols = len(MAZE), len(MAZE[0])
+infoObject = pygame.display.Info()
+MAX_WIDTH = int(infoObject.current_w * 0.8)
+MAX_HEIGHT = int(infoObject.current_h * 0.8)
+if MAX_WIDTH <= 0 or MAX_HEIGHT <= 0:
+    MAX_WIDTH, MAX_HEIGHT = 800, 800
+CELL_SIZE = min(MAX_WIDTH // cols, MAX_HEIGHT // rows)
 WIDTH = cols * CELL_SIZE
 HEIGHT = rows * CELL_SIZE
 
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
-pygame.display.set_caption("Audio Maze")
+pygame.display.set_caption(f"Audio Maze - {level_choice.capitalize()} Level")
 
 player = list(START)
 goal = list(GOAL)
@@ -26,7 +44,7 @@ end_time = None
 game_won = False
 score = 0
 
-reachable = compute_reachable(MAZE, goal)
+distances = compute_distances(MAZE, goal)
 play_background("correct")
 
 directions = {
@@ -52,13 +70,14 @@ def draw():
             else:
                 pygame.draw.rect(screen, GRAY, rect)
 
+    radius = max(CELL_SIZE // 4, 2)
     pygame.draw.circle(screen, BLUE,
                        (player[1]*CELL_SIZE + CELL_SIZE//2,
-                        player[0]*CELL_SIZE + CELL_SIZE//2), 20)
+                        player[0]*CELL_SIZE + CELL_SIZE//2), radius)
 
     pygame.draw.circle(screen, GREEN,
                        (goal[1]*CELL_SIZE + CELL_SIZE//2,
-                        goal[0]*CELL_SIZE + CELL_SIZE//2), 20)
+                        goal[0]*CELL_SIZE + CELL_SIZE//2), radius)
     
     if not game_won:
         current_time = time.time() - start_time
@@ -105,12 +124,14 @@ while running:
 
                 if 0 <= nx < rows and 0 <= ny < cols:
                     if MAZE[nx][ny] == 1:
+                        old_dist = distances[player[0]][player[1]]
                         player = [nx, ny]
+                        new_dist = distances[player[0]][player[1]]
 
-                        if reachable[nx][ny]:
-                            play_background("correct")
-                        else:
+                        if new_dist > old_dist:
                             play_background("wrong")
+                        else:
+                            play_background("correct")
 
                         if is_intersection(MAZE, nx, ny):
                             play_intersection()
@@ -128,7 +149,9 @@ while running:
                             speak(f"You reached the goal in {elapsed_time:.0f} seconds. Your score is {score}")
 
                     else:
-                        pass
+                        play_thud()
+                else:
+                    play_thud()
 
     draw()
     pygame.display.flip()

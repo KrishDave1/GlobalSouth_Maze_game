@@ -11,12 +11,14 @@ wrong_music = pygame.mixer.Sound("sounds/wrong.mp3")
 # 🔔 Sound effects
 intersection_sound = pygame.mixer.Sound("sounds/intersection.wav")
 win_sound = pygame.mixer.Sound("sounds/completion.wav")
+thud_sound = pygame.mixer.Sound("sounds/thud.mp3")
 
 # Volumes
 correct_music.set_volume(5)
 wrong_music.set_volume(0.5)
 intersection_sound.set_volume(0.7)
 win_sound.set_volume(0.8)
+thud_sound.set_volume(0.8)
 
 # 🎧 Dedicated channels
 bg_channel = pygame.mixer.Channel(0)   # background
@@ -49,3 +51,6 @@ def play_win():
     # Stop background when game ends
     bg_channel.stop()
     sfx_channel.play(win_sound)
+
+def play_thud():
+    sfx_channel.play(thud_sound)
