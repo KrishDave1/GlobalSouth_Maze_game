@@ -1,7 +1,8 @@
 let LEVELS = {};
 let diffKeys = ["4x4", "5x5", "6x6", "7x7", "8x8", "9x9", "10x10"];
 let diffIndex = 0;
-let visualsOn = true; 
+let visualModes = ["FULL", "WIREFRAME", "PITCH BLACK"];
+let visualMode = 0; 
 let gameState = 'MENU';
 let menuIndex = 0;
 
@@ -80,11 +81,28 @@ function setView(view) {
     gameState = view;
 }
 
+function getVisualClass() {
+    if(visualMode === 0) return '';
+    if(visualMode === 1) return 'blind-mode';
+    if(visualMode === 2) return 'pitch-black-mode';
+}
+
+function speakVisualMode() {
+    speakText(`Visuals ${visualModes[visualMode]}`);
+}
+
+function updateVisuals() {
+    let container = document.getElementById('game-view');
+    if(container) {
+        container.className = `game-container ${getVisualClass()}`;
+    }
+}
+
 function drawMenu() {
     ['opt-start', 'opt-visual'].forEach((id, i) => {
         document.getElementById(id).className = `menu-item ${i === menuIndex ? 'selected' : ''}`;
     });
-    document.getElementById('visual-display').innerText = visualsOn ? "ON" : "OFF";
+    document.getElementById('visual-display').innerText = visualModes[visualMode];
 }
 
 function startGame() {
@@ -98,10 +116,9 @@ function startGame() {
     speakText(`Started ${lvlKey} maze. Find the goal.`);
     document.getElementById('hud-level').innerText = lvlKey;
     
-    let grid = document.getElementById('maze-grid');
-    if(visualsOn) grid.parentElement.classList.remove('blind-mode');
-    else grid.parentElement.classList.add('blind-mode');
+    updateVisuals();
     
+    let grid = document.getElementById('maze-grid');
     let cellSize = 500 / Math.max(lvl.maze.length, lvl.maze[0].length);
     grid.style.gridTemplateColumns = `repeat(${lvl.maze[0].length}, ${cellSize}px)`;
     grid.style.gridTemplateRows = `repeat(${lvl.maze.length}, ${cellSize}px)`;
@@ -163,20 +180,25 @@ document.body.addEventListener('keydown', (e) => {
     if(gameState === 'MENU') {
         if(e.key === 'ArrowUp') { menuIndex = (menuIndex - 1 + 2) % 2; drawMenu(); speakMenuOpt(); }
         else if(e.key === 'ArrowDown') { menuIndex = (menuIndex + 1) % 2; drawMenu(); speakMenuOpt(); }
-        else if(e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        else if(e.key === 'ArrowLeft') {
             if(menuIndex === 1) {
-                visualsOn = !visualsOn; drawMenu(); speakText(`Visuals ${visualsOn ? 'On':'Off'}`);
+                visualMode = (visualMode - 1 + 3) % 3; drawMenu(); speakVisualMode();
+            }
+        }
+        else if(e.key === 'ArrowRight') {
+            if(menuIndex === 1) {
+                visualMode = (visualMode + 1) % 3; drawMenu(); speakVisualMode();
             }
         }
         else if(e.key === 'Enter') {
             if(menuIndex === 0) startGame();
-            else if(menuIndex === 1) { visualsOn = !visualsOn; drawMenu(); speakText(`Visuals ${visualsOn ? 'On':'Off'}`); }
+            else if(menuIndex === 1) { visualMode = (visualMode + 1) % 3; drawMenu(); speakVisualMode(); }
         }
     } else if(gameState === 'PLAYING') {
         if(e.key === 'v' || e.key === 'V') { 
-            visualsOn = !visualsOn; 
-            document.getElementById('game-view').className = `game-container ${visualsOn ? '' : 'blind-mode'}`;
-            speakText(`Visuals ${visualsOn ? 'On' : 'Off'}`);
+            visualMode = (visualMode + 1) % 3; 
+            updateVisuals();
+            speakVisualMode();
             return;
         }
         if(e.key === 'Escape') { 
@@ -212,7 +234,7 @@ document.body.addEventListener('keydown', (e) => {
 
 function speakMenuOpt() {
     if(menuIndex === 0) speakText("Play Game. Starts at 4 by 4.");
-    if(menuIndex === 1) speakText(`Toggle Visuals. Currently ${visualsOn ? 'On' : 'Off'}`);
+    if(menuIndex === 1) speakText(`Toggle Visuals. Currently ${visualModes[visualMode]}`);
 }
 speakText("Main Menu Loaded.");
 document.body.focus();

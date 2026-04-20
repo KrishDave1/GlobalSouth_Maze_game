@@ -33,6 +33,7 @@ body { margin: 0; font-family: 'Outfit', sans-serif; background-color: var(--bg)
 .cell.player { background-color: var(--accent); box-shadow: var(--accent-glow); border-radius: 50%; transform: scale(0.6); transition: all 0.15s ease-out; }
 .cell.goal-obj { background-color: var(--success); box-shadow: 0 0 15px var(--success); border-radius: 50%; transform: scale(0.6); animation: pulse 2s infinite; }
 .blind-mode .cell.goal-obj { opacity: 1; }
+.pitch-black-mode .maze-grid { opacity: 0 !important; }
 .game-over-container { text-align: center; animation: fadeIn 0.4s; }
 .game-over-title { color: var(--success); font-size: 3rem; text-shadow: 0 0 20px rgba(51,255,153,0.5); margin-bottom: 10px; }
 .game-over-score { font-size: 2rem; margin-bottom: 10px; }
