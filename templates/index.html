@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audio Maze - Web Game</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+</head>
+<body tabindex="0" id="body-container">
+    
+    <div id="menu-view" class="menu-container">
+        <h1 class="menu-title">Audio Maze</h1>
+        
+        <div class="menu-item selected" id="opt-start" data-index="0">
+            <span>Play Game</span>
+        </div>
+        <div class="menu-item" id="opt-visual" data-index="1">
+            <span>Toggle Visuals</span>
+            <span id="visual-display">ON</span>
+        </div>
+
+        <p class="helper-text">App for the Blind - Use Arrow Keys to navigate and Enter to select</p>
+    </div>
+
+    <div id="game-view" class="game-container" style="display: none;">
+        <div class="hud">
+            <div>Level: <span id="hud-level"></span></div>
+            <div>[V] Toggle Visuals &nbsp;|&nbsp; [Esc] Quit</div>
+        </div>
+        <div id="maze-grid" class="maze-grid"></div>
+    </div>
+
+    <div id="game-over-view" class="game-over-container" style="display: none;">
+        <h1 class="game-over-title" id="game-over-text">Level Cleared!</h1>
+        <div class="game-over-score">Score: <span id="final-score"></span></div>
+        <div class="game-over-time">Time: <span id="final-time"></span>s</div>
+        <button class="btn" id="btn-return" style="display:none">Return to Menu (Enter)</button>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
