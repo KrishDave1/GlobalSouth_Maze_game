@@ -52,8 +52,8 @@ def validate():
     start = data.get('start', [0, 0])
     goal = data.get('goal', [0, 0])
 
-    solvable = validate_maze(maze, start, goal)
-    return jsonify({'solvable': solvable})
+    solvable, moves = validate_maze(maze, start, goal)
+    return jsonify({'solvable': solvable, 'moves': moves})
 
 if __name__ == "__main__":
     app.run(debug=True, host="127.0.0.1", port=5000)

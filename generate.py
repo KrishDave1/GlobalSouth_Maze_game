@@ -63,19 +63,19 @@ def bfs_reachable(maze, start, goal):
     """Check if goal is reachable from start via BFS."""
     rows, cols = len(maze), len(maze[0])
     visited = set()
-    queue = [tuple(start)]
+    queue = [(tuple(start), 0)]
     visited.add(tuple(start))
 
     while queue:
-        r, c = queue.pop(0)
+        (r, c), dist = queue.pop(0)
         if r == goal[0] and c == goal[1]:
-            return True
+            return True, dist
         for dr, dc in [(-1,0),(1,0),(0,-1),(0,1)]:
             nr, nc = r+dr, c+dc
             if 0 <= nr < rows and 0 <= nc < cols and maze[nr][nc] == 1 and (nr, nc) not in visited:
                 visited.add((nr, nc))
-                queue.append((nr, nc))
-    return False
+                queue.append(((nr, nc), dist + 1))
+    return False, -1
 
 
 def random_start_goal(maze):
@@ -86,16 +86,20 @@ def random_start_goal(maze):
     for _ in range(200):
         start = random.choice(cells)
         goal = random.choice(cells)
-        if start != goal and bfs_reachable(maze, start, goal):
-            dist = abs(start[0] - goal[0]) + abs(start[1] - goal[1])
-            if dist >= max(2, size // 2):
-                return start, goal
+        if start != goal:
+            reachable, _ = bfs_reachable(maze, start, goal)
+            if reachable:
+                dist = abs(start[0] - goal[0]) + abs(start[1] - goal[1])
+                if dist >= max(2, size // 2):
+                    return start, goal
 
     # Fallback
     for s in cells:
         for g in reversed(cells):
-            if s != g and bfs_reachable(maze, s, g):
-                return s, g
+            if s != g:
+                reachable, _ = bfs_reachable(maze, s, g)
+                if reachable:
+                    return s, g
     return cells[0], cells[-1]
 
 
@@ -108,8 +112,25 @@ def place_treasures_and_traps(maze, start, goal, num_treasures=3, num_traps=2):
     num_treasures = min(num_treasures, len(available))
     num_traps = min(num_traps, len(available) - num_treasures)
 
-    treasures = available[:num_treasures]
-    traps = available[num_treasures:num_treasures + num_traps]
+    treasure_types = [
+        ("Gold coin", "bell"),
+        ("Silver key", "chime"),
+        ("Ruby", "deep"),
+        ("Emerald", "chime"),
+        ("Diamond", "bell")
+    ]
+    
+    treasures = []
+    for i in range(num_treasures):
+        r, c = available[i]
+        name, t_type = treasure_types[i % len(treasure_types)]
+        treasures.append({"r": r, "c": c, "name": name, "type": t_type})
+        
+    traps = []
+    for i in range(num_treasures, num_treasures + num_traps):
+        r, c = available[i]
+        traps.append({"r": r, "c": c})
+        
     return treasures, traps
 
 
@@ -125,5 +146,5 @@ def validate_maze(maze, start, goal):
     if not (0 <= gr < rows and 0 <= gc < cols):
         return False
     if maze[sr][sc] != 1 or maze[gr][gc] != 1:
-        return False
+        return False, -1
     return bfs_reachable(maze, start, goal)

@@ -10,6 +10,9 @@
 </head>
 <body tabindex="0" id="body-container">
 
+    <!-- Screen-reader ARIA live region (invisible, always present) -->
+    <div aria-live="assertive" aria-atomic="true" id="aria-announcer" class="sr-only"></div>
+
     <!-- ===== MAIN MENU ===== -->
     <div id="menu-view" class="menu-container">
         <h1 class="menu-title">EchoSteps</h1>
@@ -31,8 +34,57 @@
             <span>👁️ Toggle Visuals</span>
             <span id="visual-display">FULL</span>
         </div>
+        <div class="menu-item" id="opt-lang" data-index="5">
+            <span>🌐 Language</span>
+            <span id="lang-display">English</span>
+        </div>
+        <div class="menu-item" id="opt-limit" data-index="6">
+            <span>⏳ Move Limit</span>
+            <span id="limit-display">OFF</span>
+        </div>
 
-        <p class="helper-text">Use Arrow Keys ↑↓ to navigate, Enter to select</p>
+        <p class="helper-text">↑↓ Navigate &nbsp;|&nbsp; Enter Select &nbsp;|&nbsp; R Rules</p>
+    </div>
+
+    <!-- ===== RULES VIEW ===== -->
+    <div id="rules-view" class="menu-container rules-container" style="display: none;">
+        <h1 class="menu-title">📜 Rules</h1>
+
+        <div class="rules-section" id="rules-classic">
+            <h2 class="rules-heading">Classic Mode</h2>
+            <ul class="rules-list">
+                <li>You start at a named position. Move using arrow keys.</li>
+                <li>The maze has walls — you cannot pass through them, and a bump sound plays if you try.</li>
+                <li>Reach the goal square to complete the level.</li>
+                <li>Correct-direction music plays when you move toward the goal.</li>
+                <li>Wrong-direction music plays when you move away from it.</li>
+                <li>Press <kbd>W</kbd> to hear your position and distance to goal.</li>
+                <li>Press <kbd>P</kbd> to hear your path replay.</li>
+            </ul>
+        </div>
+
+        <div class="rules-section" id="rules-treasure">
+            <h2 class="rules-heading">Treasure Hunt</h2>
+            <ul class="rules-list">
+                <li>Collect all named treasures before reaching the goal.</li>
+                <li>Treasures play proximity tones that get louder as you approach.</li>
+                <li>Each treasure type has a distinct sound — gold coins ring, silver keys chime, rubies hum deep.</li>
+                <li>Traps reset you to the start — listen for the harsh buzz, it sounds very different from treasure tones.</li>
+                <li>Press <kbd>W</kbd> to hear your position and nearest treasure.</li>
+            </ul>
+        </div>
+
+        <div class="rules-section" id="rules-scoring">
+            <h2 class="rules-heading">Scoring</h2>
+            <ul class="rules-list">
+                <li>Your score is based on time, moves, and wall bumps.</li>
+                <li>Fewer moves and bumps = higher score.</li>
+                <li>Compass direction is announced after every move.</li>
+                <li>At the end, an orientation quiz tests your spatial memory.</li>
+            </ul>
+        </div>
+
+        <p class="helper-text">Press Esc or R to close</p>
     </div>
 
     <!-- ===== DIFFICULTY SELECT ===== -->
@@ -79,18 +131,31 @@
                 <button class="tool-btn tool-goal" data-tool="goal" id="tool-goal">Goal</button>
                 <button class="tool-btn tool-treasure" data-tool="treasure" id="tool-treasure">Treasure</button>
                 <button class="tool-btn tool-trap" data-tool="trap" id="tool-trap">Trap</button>
+                <button class="tool-btn tool-landmark" data-tool="landmark" id="tool-landmark">Landmark</button>
             </div>
         </div>
 
         <div id="builder-grid" class="builder-grid"></div>
 
+        <!-- Keyboard cursor indicator -->
+        <div id="builder-cursor-info" class="builder-cursor-info">Cursor: A,1 — path</div>
+
+        <!-- Text-based builder -->
+        <details class="text-builder-details">
+            <summary class="text-builder-summary">📝 Text Commands</summary>
+            <textarea id="builder-text-input" class="builder-text-input" rows="4" placeholder="Type commands:&#10;WALL C4&#10;TREASURE E7 gold-coin&#10;TRAP B2&#10;LANDMARK D3 fountain"></textarea>
+            <button class="btn btn-text-run" id="builder-text-run">▶ Run Commands</button>
+        </details>
+
         <div class="builder-actions">
             <button class="btn btn-play" id="builder-play">▶ Play This Maze</button>
             <button class="btn btn-share" id="builder-share">📋 Copy JSON</button>
             <button class="btn btn-load" id="builder-load">📥 Load JSON</button>
+            <button class="btn btn-preview" id="builder-preview">👁️ Preview Walk</button>
             <button class="btn btn-clear" id="builder-clear">🗑️ Clear</button>
             <button class="btn btn-back" id="builder-back">← Back</button>
         </div>
+        <div id="builder-summary" class="builder-summary"></div>
         <div id="builder-status" class="builder-status"></div>
     </div>
 
@@ -98,10 +163,18 @@
     <div id="game-view" class="game-container" style="display: none;">
         <div class="hud">
             <div>Level: <span id="hud-level"></span></div>
+            <div id="hud-moves" class="hud-moves">Moves: <span id="move-count">0</span></div>
             <div id="hud-treasures" class="hud-treasures" style="display:none;">💎 <span id="treasure-count">0/0</span></div>
-            <div>[W] Where Am I? &nbsp;|&nbsp; [V] Visuals &nbsp;|&nbsp; [Esc] Quit</div>
+            <div id="hud-move-limit" class="hud-move-limit" style="display:none;">Limit: <span id="move-limit-count">—</span></div>
+            <div class="hud-keys">[W] Where Am I? &nbsp;|&nbsp; [P] Path &nbsp;|&nbsp; [V] Visuals &nbsp;|&nbsp; [R] Treasures &nbsp;|&nbsp; [Esc] Quit</div>
         </div>
         <div id="maze-grid" class="maze-grid"></div>
+    </div>
+
+    <!-- ===== ORIENTATION QUIZ ===== -->
+    <div id="quiz-view" class="menu-container quiz-container" style="display: none;">
+        <h1 class="menu-title">🧭 Orientation Quiz</h1>
+        <p class="quiz-prompt" id="quiz-prompt">Press the arrow key in the direction you think the start is from here.</p>
     </div>
 
     <!-- ===== GAME OVER ===== -->
@@ -109,9 +182,12 @@
         <h1 class="game-over-title" id="game-over-text">Level Cleared!</h1>
         <div class="game-over-score">Score: <span id="final-score"></span></div>
         <div class="game-over-time">Time: <span id="final-time"></span>s</div>
+        <div class="game-over-stats" id="final-stats"></div>
         <button class="btn" id="btn-return" style="display:none">Return to Menu (Enter)</button>
     </div>
 
-    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script src="{{ url_for('static', filename='audio.js') }}"></script>
+    <script src="{{ url_for('static', filename='game_core.js') }}"></script>
+    <script src="{{ url_for('static', filename='game_input.js') }}"></script>
 </body>
 </html>
