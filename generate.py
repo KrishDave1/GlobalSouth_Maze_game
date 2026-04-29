@@ -1,12 +1,15 @@
 import random
 
-def gen_maze_exact(size):
+def generate_maze(size, difficulty='medium'):
+    """Generate a maze using randomized DFS.
+    Difficulty controls openness: easy = more paths, hard = tighter corridors.
+    """
     R, C = size, size
     maze = [[0]*C for _ in range(R)]
-    
+
     stack = [(0, 0)]
     maze[0][0] = 1
-    
+
     while stack:
         x, y = stack[-1]
         neighbors = []
@@ -14,7 +17,7 @@ def gen_maze_exact(size):
             nx, ny = x + dx, y + dy
             if 0 <= nx < R and 0 <= ny < C and maze[nx][ny] == 0:
                 neighbors.append((nx, ny, dx//2, dy//2))
-        
+
         if neighbors:
             nx, ny, dx, dy = random.choice(neighbors)
             maze[x + dx][y + dy] = 1
@@ -22,26 +25,105 @@ def gen_maze_exact(size):
             stack.append((nx, ny))
         else:
             stack.pop()
-            
+
+    # Difficulty: easy opens extra paths, hard keeps it tight
+    if difficulty == 'easy':
+        for _ in range(size * 2):
+            r, c = random.randint(0, R-1), random.randint(0, C-1)
+            if maze[r][c] == 0:
+                for dr, dc in [(-1,0),(1,0),(0,-1),(0,1)]:
+                    nr, nc = r+dr, c+dc
+                    if 0 <= nr < R and 0 <= nc < C and maze[nr][nc] == 1:
+                        maze[r][c] = 1
+                        break
+    elif difficulty == 'hard':
+        # Add a few extra walls on non-critical paths
+        for _ in range(size):
+            r, c = random.randint(1, R-2), random.randint(1, C-2)
+            if maze[r][c] == 1:
+                adj_paths = sum(1 for dr, dc in [(-1,0),(1,0),(0,-1),(0,1)]
+                                if 0 <= r+dr < R and 0 <= c+dc < C and maze[r+dr][c+dc] == 1)
+                if adj_paths >= 3:
+                    maze[r][c] = 0
+
     return maze
 
-levels = [
-    ('easy', 5),
-    ('medium', 7),
-    ('hard', 9),
-    ('expert', 11),
-    ('master', 15)
-]
 
-print('LEVELS = {')
-for name, size in levels:
-    print(f'    "{name}": {{')
-    print('        "maze": [')
-    maze = gen_maze_exact(size)
-    for r in maze:
-        print(f'            {r},')
-    print('        ],')
-    print(f'        "start": (0, 0),')
-    print(f'        "goal": ({size-1}, {size-1})')
-    print('    },')
-print('}')
+def find_walkable_cells(maze):
+    """Return list of all walkable (value=1) cells as [row, col]."""
+    cells = []
+    for r in range(len(maze)):
+        for c in range(len(maze[0])):
+            if maze[r][c] == 1:
+                cells.append([r, c])
+    return cells
+
+
+def bfs_reachable(maze, start, goal):
+    """Check if goal is reachable from start via BFS."""
+    rows, cols = len(maze), len(maze[0])
+    visited = set()
+    queue = [tuple(start)]
+    visited.add(tuple(start))
+
+    while queue:
+        r, c = queue.pop(0)
+        if r == goal[0] and c == goal[1]:
+            return True
+        for dr, dc in [(-1,0),(1,0),(0,-1),(0,1)]:
+            nr, nc = r+dr, c+dc
+            if 0 <= nr < rows and 0 <= nc < cols and maze[nr][nc] == 1 and (nr, nc) not in visited:
+                visited.add((nr, nc))
+                queue.append((nr, nc))
+    return False
+
+
+def random_start_goal(maze):
+    """Pick random start and goal that are reachable and reasonably far apart."""
+    cells = find_walkable_cells(maze)
+    size = len(maze)
+
+    for _ in range(200):
+        start = random.choice(cells)
+        goal = random.choice(cells)
+        if start != goal and bfs_reachable(maze, start, goal):
+            dist = abs(start[0] - goal[0]) + abs(start[1] - goal[1])
+            if dist >= max(2, size // 2):
+                return start, goal
+
+    # Fallback
+    for s in cells:
+        for g in reversed(cells):
+            if s != g and bfs_reachable(maze, s, g):
+                return s, g
+    return cells[0], cells[-1]
+
+
+def place_treasures_and_traps(maze, start, goal, num_treasures=3, num_traps=2):
+    """Place treasures and traps on walkable cells (never on start or goal)."""
+    cells = find_walkable_cells(maze)
+    available = [c for c in cells if c != list(start) and c != list(goal)]
+    random.shuffle(available)
+
+    num_treasures = min(num_treasures, len(available))
+    num_traps = min(num_traps, len(available) - num_treasures)
+
+    treasures = available[:num_treasures]
+    traps = available[num_treasures:num_treasures + num_traps]
+    return treasures, traps
+
+
+def validate_maze(maze, start, goal):
+    """Validate that a teacher-built maze is solvable."""
+    if not maze or not maze[0]:
+        return False
+    rows, cols = len(maze), len(maze[0])
+    sr, sc = start
+    gr, gc = goal
+    if not (0 <= sr < rows and 0 <= sc < cols):
+        return False
+    if not (0 <= gr < rows and 0 <= gc < cols):
+        return False
+    if maze[sr][sc] != 1 or maze[gr][gc] != 1:
+        return False
+    return bfs_reachable(maze, start, goal)

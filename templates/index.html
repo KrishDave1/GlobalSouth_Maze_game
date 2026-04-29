@@ -3,34 +3,108 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Audio Maze - Web Game</title>
+    <title>EchoSteps - Audio Maze Game</title>
+    <meta name="description" content="EchoSteps is an accessible audio maze game for visually impaired children, featuring spatial audio navigation, coordinate-based orientation, and a teacher maze builder.">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
 </head>
 <body tabindex="0" id="body-container">
-    
+
+    <!-- ===== MAIN MENU ===== -->
     <div id="menu-view" class="menu-container">
-        <h1 class="menu-title">Audio Maze</h1>
-        
-        <div class="menu-item selected" id="opt-start" data-index="0">
-            <span>Play Game</span>
+        <h1 class="menu-title">EchoSteps</h1>
+        <p class="menu-subtitle">A Sound-Based Maze Adventure</p>
+
+        <div class="menu-item selected" id="opt-classic" data-index="0">
+            <span>🎮 Classic Mode</span>
         </div>
-        <div class="menu-item" id="opt-visual" data-index="1">
-            <span>Toggle Visuals</span>
+        <div class="menu-item" id="opt-random" data-index="1">
+            <span>🎲 Random Maze</span>
+        </div>
+        <div class="menu-item" id="opt-treasure" data-index="2">
+            <span>💎 Treasure Hunt</span>
+        </div>
+        <div class="menu-item" id="opt-builder" data-index="3">
+            <span>🛠️ Maze Builder</span>
+        </div>
+        <div class="menu-item" id="opt-visual" data-index="4">
+            <span>👁️ Toggle Visuals</span>
             <span id="visual-display">FULL</span>
         </div>
 
-        <p class="helper-text">App for the Blind - Use Arrow Keys to navigate and Enter to select</p>
+        <p class="helper-text">Use Arrow Keys ↑↓ to navigate, Enter to select</p>
     </div>
 
+    <!-- ===== DIFFICULTY SELECT ===== -->
+    <div id="difficulty-view" class="menu-container" style="display: none;">
+        <h1 class="menu-title" id="diff-title">Select Difficulty</h1>
+
+        <div class="menu-item selected" id="diff-easy" data-index="0" data-size="5">
+            <span>🟢 Easy (5×5)</span>
+        </div>
+        <div class="menu-item" id="diff-medium" data-index="1" data-size="7">
+            <span>🟡 Medium (7×7)</span>
+        </div>
+        <div class="menu-item" id="diff-hard" data-index="2" data-size="9">
+            <span>🔴 Hard (9×9)</span>
+        </div>
+        <div class="menu-item" id="diff-expert" data-index="3" data-size="10">
+            <span>⚫ Expert (10×10)</span>
+        </div>
+
+        <p class="helper-text">Press Esc to go back</p>
+    </div>
+
+    <!-- ===== MAZE BUILDER ===== -->
+    <div id="builder-view" class="builder-container" style="display: none;">
+        <h1 class="menu-title">Maze Builder</h1>
+
+        <div class="builder-toolbar">
+            <label class="builder-label">Size:
+                <select id="builder-size">
+                    <option value="4">4×4</option>
+                    <option value="5" selected>5×5</option>
+                    <option value="6">6×6</option>
+                    <option value="7">7×7</option>
+                    <option value="8">8×8</option>
+                    <option value="9">9×9</option>
+                    <option value="10">10×10</option>
+                </select>
+            </label>
+
+            <div class="tool-group">
+                <button class="tool-btn active" data-tool="path" id="tool-path">Path</button>
+                <button class="tool-btn" data-tool="wall" id="tool-wall">Wall</button>
+                <button class="tool-btn tool-start" data-tool="start" id="tool-start">Start</button>
+                <button class="tool-btn tool-goal" data-tool="goal" id="tool-goal">Goal</button>
+                <button class="tool-btn tool-treasure" data-tool="treasure" id="tool-treasure">Treasure</button>
+                <button class="tool-btn tool-trap" data-tool="trap" id="tool-trap">Trap</button>
+            </div>
+        </div>
+
+        <div id="builder-grid" class="builder-grid"></div>
+
+        <div class="builder-actions">
+            <button class="btn btn-play" id="builder-play">▶ Play This Maze</button>
+            <button class="btn btn-share" id="builder-share">📋 Copy JSON</button>
+            <button class="btn btn-load" id="builder-load">📥 Load JSON</button>
+            <button class="btn btn-clear" id="builder-clear">🗑️ Clear</button>
+            <button class="btn btn-back" id="builder-back">← Back</button>
+        </div>
+        <div id="builder-status" class="builder-status"></div>
+    </div>
+
+    <!-- ===== GAME VIEW ===== -->
     <div id="game-view" class="game-container" style="display: none;">
         <div class="hud">
             <div>Level: <span id="hud-level"></span></div>
-            <div>[V] Toggle Visuals &nbsp;|&nbsp; [Esc] Quit</div>
+            <div id="hud-treasures" class="hud-treasures" style="display:none;">💎 <span id="treasure-count">0/0</span></div>
+            <div>[W] Where Am I? &nbsp;|&nbsp; [V] Visuals &nbsp;|&nbsp; [Esc] Quit</div>
         </div>
         <div id="maze-grid" class="maze-grid"></div>
     </div>
 
+    <!-- ===== GAME OVER ===== -->
     <div id="game-over-view" class="game-over-container" style="display: none;">
         <h1 class="game-over-title" id="game-over-text">Level Cleared!</h1>
         <div class="game-over-score">Score: <span id="final-score"></span></div>
