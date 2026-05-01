@@ -192,14 +192,15 @@ document.body.addEventListener('keydown',e=>{
         else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
             e.preventDefault();
             let d=e.key==='ArrowRight'?1:-1;
-            if(menuIndex===5){visualMode=(visualMode+d+3)%3;drawMenu();speakText('Visuals '+visualModes[visualMode]);}
-            else if(menuIndex===6){let langs=Object.keys(langNames);let li=langs.indexOf(gameLang);gameLang=langs[(li+d+langs.length)%langs.length];drawMenu();speakText('Language: '+langNames[gameLang]);}
+            if(menuIndex===6){visualMode=(visualMode+d+3)%3;drawMenu();speakText('Visuals '+visualModes[visualMode]);}
+            else if(menuIndex===7){let langs=Object.keys(langNames);let li=langs.indexOf(gameLang);gameLang=langs[(li+d+langs.length)%langs.length];drawMenu();speakText('Language: '+langNames[gameLang]);}
         }
         else if(e.key==='Enter'){
             if(menuIndex===0){diffIndex=0;startClassicGame();}
             else if(menuIndex===1){if(typeof startDemoMode==='function')startDemoMode();}
-            else if(menuIndex===2||menuIndex===3){diffMenuIndex=0;drawDiffMenu();setView('DIFFICULTY');speakText('Select difficulty. Use arrow keys.');}
-            else if(menuIndex===4){
+            else if(menuIndex===2){if(typeof startTreasureDemoMode==='function')startTreasureDemoMode();}
+            else if(menuIndex===3||menuIndex===4){diffMenuIndex=0;drawDiffMenu();setView('DIFFICULTY');speakText('Select difficulty. Use arrow keys.');}
+            else if(menuIndex===5){
                 initBuilder(builderSize);setView('BUILDER');setupBuilder();
                 setTimeout(()=>{
                     announceBuilderSummary();
@@ -208,8 +209,8 @@ document.body.addEventListener('keydown',e=>{
                     },3000);
                 },500);
             }
-            else if(menuIndex===5){visualMode=(visualMode+1)%3;drawMenu();speakText('Visuals '+visualModes[visualMode]);}
-            else if(menuIndex===6){let langs=Object.keys(langNames);let li=langs.indexOf(gameLang);gameLang=langs[(li+1)%langs.length];drawMenu();speakText('Language: '+langNames[gameLang]);}
+            else if(menuIndex===6){visualMode=(visualMode+1)%3;drawMenu();speakText('Visuals '+visualModes[visualMode]);}
+            else if(menuIndex===7){let langs=Object.keys(langNames);let li=langs.indexOf(gameLang);gameLang=langs[(li+1)%langs.length];drawMenu();speakText('Language: '+langNames[gameLang]);}
         }
         else if(e.key==='r'||e.key==='R'){setView('RULES');speakRules();}
     }
@@ -219,7 +220,7 @@ document.body.addEventListener('keydown',e=>{
     else if(gameState==='DIFFICULTY'){
         if(e.key==='ArrowUp'){e.preventDefault();diffMenuIndex=(diffMenuIndex-1+4)%4;drawDiffMenu();speakText(DIFF_OPTIONS[diffMenuIndex].label);}
         else if(e.key==='ArrowDown'){e.preventDefault();diffMenuIndex=(diffMenuIndex+1)%4;drawDiffMenu();speakText(DIFF_OPTIONS[diffMenuIndex].label);}
-        else if(e.key==='Enter'){if(menuIndex===2)startRandomGame(diffMenuIndex);else if(menuIndex===3)startTreasureGame(diffMenuIndex);}
+        else if(e.key==='Enter'){if(menuIndex===3)startRandomGame(diffMenuIndex);else if(menuIndex===4)startTreasureGame(diffMenuIndex);}
         else if(e.key==='Escape'){setView('MENU');speakText('Main Menu.');}
     }
     else if(gameState==='BUILDER'){
@@ -359,16 +360,19 @@ document.body.addEventListener('keydown',e=>{
                             if(d<=3)playTreasureProximity(d,activeTreasure.type||'bell');
                         }
                         let nearTrap=(currentLevel.traps||[]).some(t=>manhattanDist(playerPos,[t.r,t.c])===1);
-                        if(nearTrap)playTrapProximity(1);
+                        if(nearTrap){playTrapProximity(1);document.dispatchEvent(new CustomEvent('demo:trap-proximity'));}
                     }
                     let hitIntersection=isIntersection(maze,nr,nc);
                     if(hitIntersection)playIntersection();
                     checkLandmarks(nr,nc);
-                    if(!checkTrap(nr,nc))checkTreasure(nr,nc);
+                    let trapHit=checkTrap(nr,nc);
+                    let treasureGot=!trapHit&&checkTreasure(nr,nc);
                     drawMaze();
                     // Dispatch demo events after move is fully processed
                     document.dispatchEvent(new CustomEvent('demo:moved',{detail:{r:nr,c:nc,closer:newD<oldD}}));
                     if(hitIntersection)document.dispatchEvent(new CustomEvent('demo:intersection'));
+                    if(trapHit)document.dispatchEvent(new CustomEvent('demo:trap'));
+                    if(treasureGot)document.dispatchEvent(new CustomEvent('demo:treasure'));
                     if(nr===currentLevel.goal[0]&&nc===currentLevel.goal[1])winGame();
                 }else{
                     playThud();wallBumps++;speakText('Wall.');

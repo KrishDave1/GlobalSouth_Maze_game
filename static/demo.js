@@ -2,25 +2,7 @@
 // Scripted tutorial that forces the player through specific mechanics.
 // Interacts with game_input.js via demoFilterKey(e) and custom DOM events.
 
-// ---- Demo maze (5×5) ----
-// Verified BFS distances from goal [4,4]:
-//   [0,0]=8  [0,1]=7  [0,2]=6  [0,3]=5  [0,4]=INF
-//   [1,3]=4
-//   [2,2]=4  [2,3]=3  [2,4]=2
-//   [3,2]=3  [3,4]=1
-//   [4,2]=2  [4,3]=1  [4,4]=0
-//
-// Layout (1=path, 0=wall):
-//   Row 0: S  .  .  .  #      start=[0,0]
-//   Row 1: #  #  #  .  #
-//   Row 2: #  #  .  .  .
-//   Row 3: #  #  .  #  .
-//   Row 4: #  #  .  .  G      goal=[4,4]
-//
-// Intersection ONLY at [2,3]: neighbors [1,3]✓ [2,2]✓ [2,4]✓ → 3 open ✓
-// Wrong direction:  [0,1]→[0,0]  dist 7→8  (farther)  ✓
-// Back on track:    [0,0]→[0,1]  dist 8→7  (closer)   ✓
-
+// ---- Classic Demo Maze ----
 const DEMO_LEVEL = {
     maze: [
         [1, 1, 1, 1, 0],
@@ -33,18 +15,6 @@ const DEMO_LEVEL = {
     goal: [4, 4]
 };
 
-// ---- State ----
-let demoActive = false;
-let demoStep = 0;
-let demoBannerTimeout = null;
-let demoBlockSpeakAt = 0;   // timestamp of last blocked-key speech (debounce)
-
-// ---- Steps definition ----
-// allowedKeys: string[] keys accepted; []  = block all (auto-advance); null = free play
-// waitFor:     'thud' | 'move' | 'moved-farther' | 'moved-closer' | 'intersection' | 'wkey' | null
-// intro:       spoken on step entry
-// afterEvent:  spoken after waitFor fires
-// autoAdvanceMs: auto-advance with no input
 const DEMO_STEPS = [
     {
         title: '1 / 7 — The Correct Sound',
@@ -112,45 +82,134 @@ const DEMO_STEPS = [
     },
     {
         title: 'Free Play!',
-        intro: null,   // afterEvent of step 7 covers the launch speech
+        intro: null,
         allowedKeys: null,
         waitFor: null,
         free: true
     }
 ];
 
+// ---- Treasure Demo Maze ----
+const TREASURE_DEMO_LEVEL = {
+    maze: [
+        [1, 1, 1, 1, 1],
+        [0, 0, 1, 0, 1],
+        [0, 0, 1, 1, 1],
+        [0, 0, 1, 0, 0],
+        [0, 0, 1, 1, 1]
+    ],
+    start: [0, 0],
+    goal: [4, 4],
+    treasures: [{r: 0, c: 4, type: 'bell'}],
+    traps: [{r: 2, c: 4}]
+};
+
+const TREASURE_DEMO_STEPS = [
+    {
+        title: '1 / 6 — Treasure Proximity',
+        intro: 'Welcome to the Treasure Hunt Demo! Listen to the background track. That bell sound means a treasure is nearby! You must collect all treasures before the exit opens.',
+        allowedKeys: [],
+        waitFor: null,
+        autoAdvanceMs: 8000
+    },
+    {
+        title: '2 / 6 — Tracking Treasures',
+        intro: 'The treasure sound gets faster as you get closer. Press the Right arrow key twice to move east.',
+        allowedKeys: ['ArrowRight'],
+        waitFor: 'position',
+        targetPos: [0, 2],
+        afterEvent: 'Hear that? The ping is faster because you are closer!'
+    },
+    {
+        title: '3 / 6 — Collecting',
+        intro: 'Now press Right two more times to grab the treasure!',
+        allowedKeys: ['ArrowRight'],
+        waitFor: 'treasure',
+        afterEvent: 'You got it! The correct music started, meaning all treasures are found and the exit is open.'
+    },
+    {
+        title: '4 / 6 — Danger!',
+        intro: 'Now let\'s head to the exit. Press the Down arrow key to move south.',
+        allowedKeys: ['ArrowDown'],
+        waitFor: 'trap-proximity',
+        afterEvent: 'WARNING! That intense alarm means you are right next to a deadly trap!'
+    },
+    {
+        title: '5 / 6 — Backing Away',
+        intro: 'If you step on a trap, the game is over. Do not move south again! Press the Up arrow key to safely back away.',
+        allowedKeys: ['ArrowUp'],
+        waitFor: 'move',
+        afterEvent: 'Phew, that was close! Always pay attention to the trap alarm.'
+    },
+    {
+        title: '6 / 6 — Free Play',
+        intro: 'To reach the goal in the bottom right, you must find another way around the trap. All controls are unlocked. Good luck!',
+        allowedKeys: null,
+        waitFor: null,
+        free: true
+    }
+];
+
+// ---- State ----
+let demoActive = false;
+let demoStep = 0;
+let demoBannerTimeout = null;
+let demoBlockSpeakAt = 0;
+let currentDemoSteps = null;
+
 // ---- Start Demo ----
 function startDemoMode() {
-    gameMode = 'demo';
+    currentDemoSteps = DEMO_STEPS;
+    _startDemo(DEMO_LEVEL, 'demo');
+}
+
+function startTreasureDemoMode() {
+    currentDemoSteps = TREASURE_DEMO_STEPS;
+    _startDemo(TREASURE_DEMO_LEVEL, 'treasure');
+}
+
+function _startDemo(levelObj, mode) {
+    gameMode = mode;
     demoActive = true;
     demoStep = 0;
     demoBlockSpeakAt = 0;
-    let lvl = JSON.parse(JSON.stringify(DEMO_LEVEL));
+    let lvl = JSON.parse(JSON.stringify(levelObj));
     currentLevel = lvl;
     playerPos = [...lvl.start];
     collectedTreasures = [];
-    totalTreasures = 0;
+    totalTreasures = lvl.treasures ? lvl.treasures.length : 0;
+    uncollectedTreasures = lvl.treasures ? JSON.parse(JSON.stringify(lvl.treasures)) : [];
+    treasureSequence = typeof buildTreasureSequence === 'function' && lvl.treasures ? buildTreasureSequence(lvl) : [];
+    sequenceIndex = 0;
     moveCount = 0; wallBumps = 0; moveHistory = [];
-    distances = computeDistances(lvl.maze, lvl.goal);
+    goalRevealed = (totalTreasures === 0);
+    if(typeof updateAudioTarget === 'function') updateAudioTarget();
+    else distances = computeDistances(lvl.maze, lvl.goal);
     startTime = Date.now();
-    goalRevealed = true;
-    playBg('correct');
+    if (mode === 'treasure' && totalTreasures > 0) {
+        playBg('treasure');
+    } else {
+        playBg('correct');
+    }
 
-    document.getElementById('hud-level').innerText = 'Demo Mode';
+    document.getElementById('hud-level').innerText = mode === 'treasure' ? 'Treasure Demo' : 'Demo Mode';
     document.getElementById('move-count').innerText = '0';
-    document.getElementById('hud-treasures').style.display = 'none';
+    document.getElementById('hud-treasures').style.display = mode === 'treasure' ? 'block' : 'none';
+    if (mode === 'treasure') {
+        document.getElementById('treasure-count').innerText = `0/${totalTreasures}`;
+    }
     updateVisuals();
     drawMaze();
     setView('PLAYING');
-    showDemoBanner(DEMO_STEPS[0]);
+    showDemoBanner(currentDemoSteps[0]);
     setTimeout(() => {
-        speakText(DEMO_STEPS[0].intro);
+        speakText(currentDemoSteps[0].intro);
         scheduleAutoAdvance(0);
     }, 400);
 }
 
 function scheduleAutoAdvance(stepIdx) {
-    let step = DEMO_STEPS[stepIdx];
+    let step = currentDemoSteps[stepIdx];
     if (step && step.autoAdvanceMs) {
         demoBannerTimeout = setTimeout(() => {
             if (demoActive && demoStep === stepIdx) advanceDemoStep();
@@ -162,8 +221,8 @@ function scheduleAutoAdvance(stepIdx) {
 function advanceDemoStep() {
     clearTimeout(demoBannerTimeout);
     demoStep++;
-    if (demoStep >= DEMO_STEPS.length) { endDemo(); return; }
-    let step = DEMO_STEPS[demoStep];
+    if (demoStep >= currentDemoSteps.length) { endDemo(); return; }
+    let step = currentDemoSteps[demoStep];
     showDemoBanner(step);
     if (step.free) { hideDemoBannerAfter(6000); return; }
     if (step.intro) speakText(step.intro);
@@ -221,36 +280,33 @@ function hideDemoBannerAfter(ms) {
 }
 
 // ---- Key filter (called from game_input.js BEFORE movement) ----
-// Returns true = block the key; false = let it through.
 function demoFilterKey(e) {
     if (!demoActive) return false;
     if (gameState !== 'PLAYING') return false;
 
-    let step = DEMO_STEPS[demoStep];
-    if (!step || step.allowedKeys === null) return false;  // free play
+    let step = currentDemoSteps[demoStep];
+    if (!step || step.allowedKeys === null) return false;
 
     let allowed = step.allowedKeys;
 
-    // Block all keys (auto-advance step) or wrong key
     if (allowed.length === 0 || !allowed.includes(e.key)) {
         flashBlocked();
-        // Speak the hint with a 1.5 s debounce so it's not too repetitive
         let now = Date.now();
         if (now - demoBlockSpeakAt > 1500) {
             demoBlockSpeakAt = now;
             let hint = getSpokenHint(step);
             if (hint) speakText(hint);
         }
-        return true;  // block the key
+        return true;
     }
-    return false;  // allowed
+    return false;
 }
 
 function flashBlocked() {
     let inner = document.querySelector('.demo-banner-inner');
     if (!inner) return;
     inner.classList.remove('demo-flash-anim');
-    void inner.offsetWidth;  // reflow to restart animation
+    void inner.offsetWidth;
     inner.classList.add('demo-flash-anim');
     setTimeout(() => inner.classList.remove('demo-flash-anim'), 500);
 }
@@ -258,7 +314,7 @@ function flashBlocked() {
 // ---- Event listeners (dispatched by game_input.js) ----
 document.addEventListener('demo:wall', () => {
     if (!demoActive) return;
-    let step = DEMO_STEPS[demoStep];
+    let step = currentDemoSteps[demoStep];
     if (step && step.waitFor === 'thud') {
         let msg = step.afterEvent || '';
         if (msg) setTimeout(() => speakText(msg), 300);
@@ -268,14 +324,21 @@ document.addEventListener('demo:wall', () => {
 
 document.addEventListener('demo:moved', (ev) => {
     if (!demoActive) return;
-    let step = DEMO_STEPS[demoStep];
+    let step = currentDemoSteps[demoStep];
     if (!step) return;
-    let { closer } = ev.detail;
+    let { r, c, closer } = ev.detail;
 
     if (step.waitFor === 'move') {
         let msg = step.afterEvent || '';
         if (msg) setTimeout(() => speakText(msg), 400);
         setTimeout(() => advanceDemoStep(), msg ? 3800 : 800);
+
+    } else if (step.waitFor === 'position') {
+        if (r === step.targetPos[0] && c === step.targetPos[1]) {
+            let msg = step.afterEvent || '';
+            if (msg) setTimeout(() => speakText(msg), 400);
+            setTimeout(() => advanceDemoStep(), msg ? 4000 : 800);
+        }
 
     } else if (step.waitFor === 'moved-farther' && !closer) {
         let msg = step.afterEvent || '';
@@ -291,7 +354,7 @@ document.addEventListener('demo:moved', (ev) => {
 
 document.addEventListener('demo:intersection', () => {
     if (!demoActive) return;
-    let step = DEMO_STEPS[demoStep];
+    let step = currentDemoSteps[demoStep];
     if (step && step.waitFor === 'intersection') {
         let msg = step.afterEvent || '';
         if (msg) setTimeout(() => speakText(msg), 400);
@@ -301,10 +364,30 @@ document.addEventListener('demo:intersection', () => {
 
 document.addEventListener('demo:wkey', () => {
     if (!demoActive) return;
-    let step = DEMO_STEPS[demoStep];
+    let step = currentDemoSteps[demoStep];
     if (step && step.waitFor === 'wkey') {
         let msg = step.afterEvent || '';
-        if (msg) setTimeout(() => speakText(msg), 2000);  // after the W announcement finishes
+        if (msg) setTimeout(() => speakText(msg), 2000);
         setTimeout(() => advanceDemoStep(), msg ? 7000 : 2000);
+    }
+});
+
+document.addEventListener('demo:trap-proximity', () => {
+    if (!demoActive) return;
+    let step = currentDemoSteps[demoStep];
+    if (step && step.waitFor === 'trap-proximity') {
+        let msg = step.afterEvent || '';
+        if (msg) setTimeout(() => speakText(msg), 400);
+        setTimeout(() => advanceDemoStep(), msg ? 5000 : 800);
+    }
+});
+
+document.addEventListener('demo:treasure', () => {
+    if (!demoActive) return;
+    let step = currentDemoSteps[demoStep];
+    if (step && step.waitFor === 'treasure') {
+        let msg = step.afterEvent || '';
+        if (msg) setTimeout(() => speakText(msg), 400);
+        setTimeout(() => advanceDemoStep(), msg ? 5000 : 800);
     }
 });

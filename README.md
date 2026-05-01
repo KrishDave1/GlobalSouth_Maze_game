@@ -55,9 +55,10 @@ Global_Maze_game/
 │
 └── static/
     ├── audio.js              # All audio — original files + Web Audio API synth
+    ├── demo.js               # Scripted tutorial engine (interactive guided steps)
     ├── game_core.js          # Game state, rendering, treasure/trap/landmark logic, win flow
-    ├── game_input.js         # Keyboard handlers, builder logic, text commands, rules reader
-    ├── style.css             # Full UI styling (dark theme, glows, animations)
+    ├── game_input.js         # Keyboard handlers, builder logic, text commands, rules reader, demo input filter
+    ├── style.css             # Full UI styling (dark theme, glows, animations, demo banner)
     └── sounds/
         ├── correct.mp3       # Looping music: moving toward goal
         ├── wrong.mp3         # Looping music: moving away from goal
@@ -123,22 +124,31 @@ The frontend is a single HTML page (`index.html`) with **7 view panels**, only o
 
 | View ID | State | Description |
 |---|---|---|
-| `menu-view` | `MENU` | Main menu with 6 options |
+| `menu-view` | `MENU` | Main menu with options (Classic, Demo, Random, etc.) |
 | `rules-view` | `RULES` | Rules text for all modes |
 | `difficulty-view` | `DIFFICULTY` | Select Easy/Medium/Hard/Expert |
 | `builder-view` | `BUILDER` | Teacher maze builder |
 | `game-view` | `PLAYING` | Active gameplay + HUD |
 | `quiz-view` | `QUIZ` | Post-win orientation quiz |
 | `game-over-view` | `GAMEOVER` | Score, time, stats display |
+| `demo-banner` | `(Overlay)` | Floating glassmorphism UI for tutorial instructions |
 
-JavaScript is split into **3 files** loaded in order:
+JavaScript is split into **4 files** loaded in order:
 1. `audio.js` — all sound functions (no DOM access, pure audio)
 2. `game_core.js` — state variables, rendering, game logic
-3. `game_input.js` — keyboard events, builder, rules reader, boot
+3. `demo.js` — interactive tutorial step engine
+4. `game_input.js` — keyboard events, builder, rules reader, boot
 
 ---
 
 ## 5. Game Modes
+
+### 🎓 Demo Mode
+- A 7-step interactive tutorial that guides new players through the core mechanics of EchoSteps.
+- Teaches the correct vs. wrong direction sounds, wall bumps, and intersection chimes.
+- Uses a fixed 5x5 maze specifically designed for learning.
+- Features a visual "flash" animation and vocal feedback (e.g. "Wrong input! Please press the Down arrow.") if the player presses an incorrect key during a guided step.
+- Controls are strictly filtered by the demo engine until the final "Free Play" step.
 
 ### 🎮 Classic Mode
 - Plays through 7 pre-built levels in order: 4×4 → 10×10

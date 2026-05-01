@@ -71,9 +71,9 @@ function setView(v){
 function updateVisuals(){let c=document.getElementById('game-view');if(c)c.className='game-container '+(['','blind-mode','pitch-black-mode'][visualMode]||'');}
 
 // ===== MENU =====
-const MENU_COUNT=7;
+const MENU_COUNT=8;
 function drawMenu(){
-    ['opt-classic','opt-demo','opt-random','opt-treasure','opt-builder','opt-visual','opt-lang'].forEach((id,i)=>{let el=document.getElementById(id);if(el)el.className='menu-item'+(i===menuIndex?' selected':'');});
+    ['opt-classic','opt-demo','opt-treasure-demo','opt-random','opt-treasure','opt-builder','opt-visual','opt-lang'].forEach((id,i)=>{let el=document.getElementById(id);if(el)el.className='menu-item'+(i===menuIndex?' selected':'');});
     if(document.getElementById('visual-display'))document.getElementById('visual-display').innerText=visualModes[visualMode];
     if(document.getElementById('lang-display'))document.getElementById('lang-display').innerText=langNames[gameLang];
 }
@@ -81,6 +81,7 @@ function speakMenuOpt(){
     const labels=[
         'Classic Mode. Play through mazes from small to big.',
         'Demo Mode. A guided tutorial that teaches you all the sounds and controls.',
+        'Treasure Hunt Demo. A guided tutorial for the Treasure Hunt mode — learn about treasures, traps, and proximity sounds.',
         'Random Maze. A brand new maze every time.',
         'Treasure Hunt. Find hidden treasures and avoid traps.',
         'Maze Builder. Create custom mazes.',
