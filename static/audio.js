@@ -127,7 +127,15 @@ function playTreasureProximity(dist, type) {
 }
 function playTrapProximity(dist) {
     if (dist <= 0) return;
-    playTone(95, 0.1, 'sawtooth', Math.max(0.03, 0.2 / dist));
+    let vol = Math.max(0.2, 1.5 / dist);
+    // Unmissable double dissonant alarm pulse
+    playTone(95, 0.4, 'sawtooth', vol);
+    playTone(113, 0.4, 'square', vol);
+    
+    setTimeout(() => {
+        playTone(95, 0.4, 'sawtooth', vol);
+        playTone(113, 0.4, 'square', vol);
+    }, 450);
 }
 
 // ---- Landmark chime ----

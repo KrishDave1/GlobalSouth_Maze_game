@@ -352,13 +352,8 @@ document.body.addEventListener('keydown',e=>{
                     document.getElementById('move-count').innerText=moveCount;
                     moveHistory.push(dirName(dr,dc));
                     playBg(newD>oldD?'wrong':'correct');
-                    // proximity cues — only pulse for the current active target
+                    // proximity cues — only pulse for traps
                     if(gameMode==='treasure'){
-                        let activeTreasure=typeof getActiveTargetTreasure==='function'?getActiveTargetTreasure():null;
-                        if(activeTreasure){
-                            let d=manhattanDist(playerPos,[activeTreasure.r,activeTreasure.c]);
-                            if(d<=3)playTreasureProximity(d,activeTreasure.type||'bell');
-                        }
                         let nearTrap=(currentLevel.traps||[]).some(t=>manhattanDist(playerPos,[t.r,t.c])===1);
                         if(nearTrap){playTrapProximity(1);document.dispatchEvent(new CustomEvent('demo:trap-proximity'));}
                     }
@@ -375,11 +370,11 @@ document.body.addEventListener('keydown',e=>{
                     if(treasureGot)document.dispatchEvent(new CustomEvent('demo:treasure'));
                     if(nr===currentLevel.goal[0]&&nc===currentLevel.goal[1])winGame();
                 }else{
-                    playThud();wallBumps++;speakText('Wall.');
+                    playThud();wallBumps++;
                     document.dispatchEvent(new CustomEvent('demo:wall'));
                 }
             }else{
-                playThud();wallBumps++;speakText('Wall.');
+                playThud();wallBumps++;
                 document.dispatchEvent(new CustomEvent('demo:wall'));
             }
         }

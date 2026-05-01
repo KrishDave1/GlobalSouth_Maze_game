@@ -106,26 +106,26 @@ const TREASURE_DEMO_LEVEL = {
 
 const TREASURE_DEMO_STEPS = [
     {
-        title: '1 / 6 — Treasure Proximity',
-        intro: 'Welcome to the Treasure Hunt Demo! Listen to the background track. That bell sound means a treasure is nearby! You must collect all treasures before the exit opens.',
+        title: '1 / 6 — Treasure Hunting',
+        intro: 'Welcome to the Treasure Hunt Demo! In this mode, you must collect all treasures before the exit opens.',
         allowedKeys: [],
         waitFor: null,
-        autoAdvanceMs: 8000
+        autoAdvanceMs: 6000
     },
     {
         title: '2 / 6 — Tracking Treasures',
-        intro: 'The treasure sound gets faster as you get closer. Press the Right arrow key twice to move east.',
+        intro: 'The correct and wrong direction sounds will now guide you to the nearest treasure instead of the goal. Press the Right arrow key twice to move east.',
         allowedKeys: ['ArrowRight'],
         waitFor: 'position',
         targetPos: [0, 2],
-        afterEvent: 'Hear that? The ping is faster because you are closer!'
+        afterEvent: 'Good! You are on the right path.'
     },
     {
         title: '3 / 6 — Collecting',
         intro: 'Now press Right two more times to grab the treasure!',
         allowedKeys: ['ArrowRight'],
         waitFor: 'treasure',
-        afterEvent: 'You got it! The correct music started, meaning all treasures are found and the exit is open.'
+        afterEvent: ''
     },
     {
         title: '4 / 6 — Danger!',
@@ -388,6 +388,6 @@ document.addEventListener('demo:treasure', () => {
     if (step && step.waitFor === 'treasure') {
         let msg = step.afterEvent || '';
         if (msg) setTimeout(() => speakText(msg), 400);
-        setTimeout(() => advanceDemoStep(), msg ? 5000 : 800);
+        setTimeout(() => advanceDemoStep(), msg ? 5000 : 8000); // Wait 8s for the built-in treasure speech
     }
 });
