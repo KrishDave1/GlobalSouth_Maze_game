@@ -6,7 +6,6 @@ let gameMode='classic';let playerPos=[0,0];let distances=null;
 let startTime=0;let transitionTimeout=null;let currentLevel=null;
 let collectedTreasures=[];let totalTreasures=0;
 let moveCount=0;let wallBumps=0;let moveHistory=[];
-let moveLimit=0;let moveLimitEnabled=false;
 let gameLang='en-US';let langNames={'en-US':'English','hi-IN':'Hindi'};
 let landmarks=[];
 // sequential treasure hunt state
@@ -64,23 +63,22 @@ function isIntersection(maze,x,y){let n=0;for(let[dx,dy]of[[-1,0],[1,0],[0,-1],[
 
 // ===== VIEW =====
 function setView(v){
-    ['menu-view','rules-view','difficulty-view','builder-view','game-view','quiz-view','game-over-view'].forEach(id=>{let el=document.getElementById(id);if(el)el.style.display='none';});
-    const map={MENU:'menu-view',RULES:'rules-view',DIFFICULTY:'difficulty-view',BUILDER:'builder-view',PLAYING:'game-view',QUIZ:'quiz-view',GAMEOVER:'game-over-view'};
+    ['menu-view','rules-view','difficulty-view','builder-view','game-view','game-over-view'].forEach(id=>{let el=document.getElementById(id);if(el)el.style.display='none';});
+    const map={MENU:'menu-view',RULES:'rules-view',DIFFICULTY:'difficulty-view',BUILDER:'builder-view',PLAYING:'game-view',GAMEOVER:'game-over-view'};
     let el=document.getElementById(map[v]);if(el)el.style.display=v==='GAMEOVER'?'block':'flex';
     gameState=v;
 }
 function updateVisuals(){let c=document.getElementById('game-view');if(c)c.className='game-container '+(['','blind-mode','pitch-black-mode'][visualMode]||'');}
 
 // ===== MENU =====
-const MENU_COUNT=7;
+const MENU_COUNT=6;
 function drawMenu(){
-    ['opt-classic','opt-random','opt-treasure','opt-builder','opt-visual','opt-lang','opt-limit'].forEach((id,i)=>{let el=document.getElementById(id);if(el)el.className='menu-item'+(i===menuIndex?' selected':'');});
+    ['opt-classic','opt-random','opt-treasure','opt-builder','opt-visual','opt-lang'].forEach((id,i)=>{let el=document.getElementById(id);if(el)el.className='menu-item'+(i===menuIndex?' selected':'');});
     if(document.getElementById('visual-display'))document.getElementById('visual-display').innerText=visualModes[visualMode];
     if(document.getElementById('lang-display'))document.getElementById('lang-display').innerText=langNames[gameLang];
-    if(document.getElementById('limit-display'))document.getElementById('limit-display').innerText=moveLimitEnabled?moveLimit:'OFF';
 }
 function speakMenuOpt(){
-    const labels=['Classic Mode. Play through mazes from small to big.','Random Maze. A brand new maze every time.','Treasure Hunt. Find hidden treasures and avoid traps.','Maze Builder. Create custom mazes.','Toggle Visuals. Currently '+visualModes[visualMode],'Language. Currently '+langNames[gameLang],'Move Limit. Currently '+(moveLimitEnabled?moveLimit:'OFF')];
+    const labels=['Classic Mode. Play through mazes from small to big.','Random Maze. A brand new maze every time.','Treasure Hunt. Find hidden treasures and avoid traps.','Maze Builder. Create custom mazes.','Toggle Visuals. Currently '+visualModes[visualMode],'Language. Currently '+langNames[gameLang]];
     speakText(labels[menuIndex]);
 }
 const DIFF_OPTIONS=[{size:5,diff:'easy',label:'Easy, 5 by 5'},{size:7,diff:'medium',label:'Medium, 7 by 7'},{size:9,diff:'hard',label:'Hard, 9 by 9'},{size:10,diff:'hard',label:'Expert, 10 by 10'}];
@@ -131,8 +129,6 @@ function startGameWithLevel(lvl,label){
     document.getElementById('move-count').innerText='0';
     let tEl=document.getElementById('hud-treasures');
     if(totalTreasures>0){tEl.style.display='inline';document.getElementById('treasure-count').innerText='0/'+totalTreasures;}else tEl.style.display='none';
-    let mlEl=document.getElementById('hud-move-limit');
-    if(moveLimitEnabled&&moveLimit>0){mlEl.style.display='inline';document.getElementById('move-limit-count').innerText=moveLimit;}else mlEl.style.display='none';
     updateVisuals();drawMaze();setView('PLAYING');
     // Announcement
     let startC=coordToName(lvl.start[0],lvl.start[1]);
@@ -142,7 +138,7 @@ function startGameWithLevel(lvl,label){
         let first=treasureSequence[0];
         msg+=' You must find '+totalTreasures+' treasure'+(totalTreasures>1?'s':'')+' before reaching the hidden goal.';
         if(traps>0)msg+=' Watch out for '+traps+' trap'+(traps>1?'s':'')+'!';
-        msg+=' Your first target is '+first.name+'. Follow the music!';
+        msg+=' Your first target is '+first.name+' at '+coordToName(first.r,first.c)+'. Follow the music!';
     }else{
         let goalC=coordToName(lvl.goal[0],lvl.goal[1]);
         msg+=' The goal is at '+goalC+'. Go find it!';
@@ -225,12 +221,7 @@ function checkTrap(r,c){
     return false;
 }
 function checkLandmarks(r,c){
-    for(let l of landmarks){
-        if(manhattanDist([r,c],[l.r,l.c])===1){
-            playLandmarkChime();
-            speakText('Nearby: '+l.name+' at '+coordToName(l.r,l.c)+'.');
-        }
-    }
+    // landmarks removed — placeholder to avoid reference errors
 }
 function getActiveTargetTreasure(){
     if(sequenceIndex<treasureSequence.length)return treasureSequence[sequenceIndex];
@@ -286,31 +277,6 @@ function announcePathReplay(){
     speakText('Your path: '+comp.join(', ')+'.');
 }
 
-// ===== WIN / QUIZ =====
-function startOrientationQuiz(){
-    setView('QUIZ');
-    let msg='Orientation quiz! You reached the goal. Press the arrow key pointing back toward where you started.';
-    document.getElementById('quiz-prompt').innerText=msg;
-    speakText(msg);
-}
-function handleQuizAnswer(dr,dc){
-    let sr=currentLevel.start[0],sc=currentLevel.start[1];
-    let gr=currentLevel.goal[0],gc=currentLevel.goal[1];
-    let delR=sr-gr, delC=sc-gc;
-    let expectedDr=0, expectedDc=0;
-    if(Math.abs(delR)>Math.abs(delC)) expectedDr=Math.sign(delR);
-    else if(Math.abs(delC)>Math.abs(delR)) expectedDc=Math.sign(delC);
-    
-    let correct=false;
-    if(Math.abs(delR)===Math.abs(delC)){
-        correct=(dr===Math.sign(delR)&&dc===0)||(dc===Math.sign(delC)&&dr===0);
-    } else {
-        correct=(dr===expectedDr&&dc===expectedDc);
-    }
-    if(correct)speakText('Correct! Great spatial awareness!');
-    else speakText('Not quite — the start was at '+coordToName(sr,sc)+'. Keep practicing!');
-    setTimeout(()=>finishGame(),2500);
-}
 function winGame(){
     if(gameMode==='treasure'&&collectedTreasures.length<totalTreasures){
         speakText('The exit is still hidden! You have '+collectedTreasures.length+' of '+totalTreasures+' treasures. Find them all first!');return;
@@ -319,7 +285,7 @@ function winGame(){
         speakText('The exit is not yet revealed. Collect all treasures first!');return;
     }
     playBg(null);playWin();
-    setTimeout(()=>startOrientationQuiz(),2500);
+    setTimeout(()=>finishGame(),2500);
 }
 function finishGame(){
     let sec=(Date.now()-startTime)/1000;
