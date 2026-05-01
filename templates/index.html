@@ -38,10 +38,6 @@
             <span>🌐 Language</span>
             <span id="lang-display">English</span>
         </div>
-        <div class="menu-item" id="opt-limit" data-index="6">
-            <span>⏳ Move Limit</span>
-            <span id="limit-display">OFF</span>
-        </div>
 
         <p class="helper-text">↑↓ Navigate &nbsp;|&nbsp; Enter Select &nbsp;|&nbsp; R Rules</p>
     </div>
@@ -79,8 +75,6 @@
             <ul class="rules-list">
                 <li>Your score is based on time, moves, and wall bumps.</li>
                 <li>Fewer moves and bumps = higher score.</li>
-                <li>Compass direction is announced after every move.</li>
-                <li>At the end, an orientation quiz tests your spatial memory.</li>
             </ul>
         </div>
 
@@ -107,13 +101,34 @@
         <p class="helper-text">Press Esc to go back</p>
     </div>
 
-    <!-- ===== MAZE BUILDER ===== -->
-    <div id="builder-view" class="builder-container" style="display: none;">
-        <h1 class="menu-title">Maze Builder</h1>
+    <!-- ===== MAZE BUILDER (AltCanvas + Meta ARIA Grid + Blockly Navigate/Edit) ===== -->
+    <div id="builder-view" class="builder-container" style="display: none;" role="region" aria-label="Maze Builder">
+        <h1 class="menu-title">🛠️ Maze Builder</h1>
 
+        <!-- Mode indicator (Blockly pattern: Navigate vs Edit) -->
+        <div class="builder-mode-bar" aria-live="assertive">
+            <span>Mode: <strong id="builder-mode-display">NAVIGATE</strong></span>
+            <span> | Tool: <strong id="builder-tool-display">path</strong></span>
+            <span> | Grid: <strong id="builder-size-display">5×5</strong></span>
+        </div>
+
+        <!-- Text command interface (primary for screen reader users) -->
+        <div class="builder-accessible-panel">
+            <p class="builder-hint" id="builder-hint">
+                Type commands below and press <kbd>Enter</kbd> or click Run.<br>
+                Examples: <code>WALL C4</code> · <code>TREASURE B2</code> · <code>TRAP D3</code> · <code>START A1</code> · <code>GOAL E5</code>
+            </p>
+            <label for="builder-text-input" class="sr-only">Maze Commands</label>
+            <textarea id="builder-text-input" class="builder-text-input" rows="5"
+                aria-label="Type maze commands here"
+                placeholder="WALL C4&#10;TREASURE B2 Gold coin&#10;TRAP D3&#10;START A1&#10;GOAL E5"></textarea>
+            <button class="btn btn-text-run" id="builder-text-run" aria-label="Run commands">▶ Run Commands</button>
+        </div>
+
+        <!-- Grid size selector -->
         <div class="builder-toolbar">
-            <label class="builder-label">Size:
-                <select id="builder-size">
+            <label class="builder-label" for="builder-size">Grid Size:
+                <select id="builder-size" aria-label="Select maze size" tabindex="0">
                     <option value="4">4×4</option>
                     <option value="5" selected>5×5</option>
                     <option value="6">6×6</option>
@@ -124,39 +139,38 @@
                 </select>
             </label>
 
-            <div class="tool-group">
-                <button class="tool-btn active" data-tool="path" id="tool-path">Path</button>
-                <button class="tool-btn" data-tool="wall" id="tool-wall">Wall</button>
-                <button class="tool-btn tool-start" data-tool="start" id="tool-start">Start</button>
-                <button class="tool-btn tool-goal" data-tool="goal" id="tool-goal">Goal</button>
-                <button class="tool-btn tool-treasure" data-tool="treasure" id="tool-treasure">Treasure</button>
-                <button class="tool-btn tool-trap" data-tool="trap" id="tool-trap">Trap</button>
-                <button class="tool-btn tool-landmark" data-tool="landmark" id="tool-landmark">Landmark</button>
+            <!-- Visual tool buttons (tabindex=-1, number keys are primary) -->
+            <div class="tool-group" role="group" aria-label="Cell tools">
+                <button class="tool-btn active" data-tool="path" id="tool-path" aria-pressed="true" tabindex="-1">[1] Path</button>
+                <button class="tool-btn" data-tool="wall" id="tool-wall" aria-pressed="false" tabindex="-1">[2] Wall</button>
+                <button class="tool-btn tool-start" data-tool="start" id="tool-start" aria-pressed="false" tabindex="-1">[3] Start</button>
+                <button class="tool-btn tool-goal" data-tool="goal" id="tool-goal" aria-pressed="false" tabindex="-1">[4] Goal</button>
+                <button class="tool-btn tool-treasure" data-tool="treasure" id="tool-treasure" aria-pressed="false" tabindex="-1">[5] Treasure</button>
+                <button class="tool-btn tool-trap" data-tool="trap" id="tool-trap" aria-pressed="false" tabindex="-1">[6] Trap</button>
             </div>
         </div>
 
-        <div id="builder-grid" class="builder-grid"></div>
+        <!-- Single-tabstop ARIA grid (Meta pattern) — arrow keys navigate internally -->
+        <div id="builder-grid" class="builder-grid" role="grid" aria-label="Maze grid" tabindex="0"></div>
 
-        <!-- Keyboard cursor indicator -->
-        <div id="builder-cursor-info" class="builder-cursor-info">Cursor: A,1 — path</div>
+        <!-- Relational context announcer (AltCanvas + NIH aria-live) -->
+        <div id="builder-cursor-info" class="builder-cursor-info" aria-live="assertive" role="status">Cursor: A,1 — path</div>
 
-        <!-- Text-based builder -->
-        <details class="text-builder-details">
-            <summary class="text-builder-summary">📝 Text Commands</summary>
-            <textarea id="builder-text-input" class="builder-text-input" rows="4" placeholder="Type commands:&#10;WALL C4&#10;TREASURE E7 gold-coin&#10;TRAP B2&#10;LANDMARK D3 fountain"></textarea>
-            <button class="btn btn-text-run" id="builder-text-run">▶ Run Commands</button>
-        </details>
+        <!-- Keyboard shortcut reference -->
+        <div class="builder-hint">
+            <strong>Keyboard:</strong> Arrows=move · E=toggle Edit mode · Space=place tool · 1-6=select tool ·
+            H=help · S=jump to start · G=jump to goal · I=grid summary · Tab=text commands · P=play · Esc=back
+        </div>
 
         <div class="builder-actions">
-            <button class="btn btn-play" id="builder-play">▶ Play This Maze</button>
-            <button class="btn btn-share" id="builder-share">📋 Copy JSON</button>
-            <button class="btn btn-load" id="builder-load">📥 Load JSON</button>
-            <button class="btn btn-preview" id="builder-preview">👁️ Preview Walk</button>
-            <button class="btn btn-clear" id="builder-clear">🗑️ Clear</button>
-            <button class="btn btn-back" id="builder-back">← Back</button>
+            <button class="btn btn-play" id="builder-play" aria-label="Validate and play this maze">▶ Play This Maze</button>
+            <button class="btn btn-share" id="builder-share" aria-label="Copy maze as JSON to clipboard">📋 Copy JSON</button>
+            <button class="btn btn-load" id="builder-load" aria-label="Load maze from JSON">📥 Load JSON</button>
+            <button class="btn btn-clear" id="builder-clear" aria-label="Clear the maze grid">🗑️ Clear</button>
+            <button class="btn btn-back" id="builder-back" aria-label="Return to main menu">← Back</button>
         </div>
-        <div id="builder-summary" class="builder-summary"></div>
-        <div id="builder-status" class="builder-status"></div>
+        <div id="builder-summary" class="builder-summary" aria-live="polite"></div>
+        <div id="builder-status" class="builder-status" aria-live="assertive"></div>
     </div>
 
     <!-- ===== GAME VIEW ===== -->
@@ -165,16 +179,9 @@
             <div>Level: <span id="hud-level"></span></div>
             <div id="hud-moves" class="hud-moves">Moves: <span id="move-count">0</span></div>
             <div id="hud-treasures" class="hud-treasures" style="display:none;">💎 <span id="treasure-count">0/0</span></div>
-            <div id="hud-move-limit" class="hud-move-limit" style="display:none;">Limit: <span id="move-limit-count">—</span></div>
             <div class="hud-keys">[W] Where Am I? &nbsp;|&nbsp; [P] Path &nbsp;|&nbsp; [V] Visuals &nbsp;|&nbsp; [R] Treasures &nbsp;|&nbsp; [Esc] Quit</div>
         </div>
         <div id="maze-grid" class="maze-grid"></div>
-    </div>
-
-    <!-- ===== ORIENTATION QUIZ ===== -->
-    <div id="quiz-view" class="menu-container quiz-container" style="display: none;">
-        <h1 class="menu-title">🧭 Orientation Quiz</h1>
-        <p class="quiz-prompt" id="quiz-prompt">Press the arrow key in the direction you think the start is from here.</p>
     </div>
 
     <!-- ===== GAME OVER ===== -->
