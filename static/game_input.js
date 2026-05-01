@@ -384,10 +384,7 @@ document.body.addEventListener('keydown',e=>{
 
 // ===== RULES READER =====
 function speakRules(){
-    let classic='Classic Mode: You start at a named position. Move using arrow keys. A bump sound plays if you walk into a wall. Correct-direction music plays when you face the goal. Wrong-direction music plays when you move away. Press W to hear your position. Press P for a path replay.';
-    let treasure='Treasure Hunt: Collect all named treasures before reaching the goal. Treasures appear one at a time. The music guides you to each one sequentially. Traps send you back to the start with a falling sound. Press W to hear your current target. Press R to list remaining treasures.';
-    let scoring='Scoring: Your score is based on time, moves, and wall bumps. Fewer moves and bumps means a higher score.';
-    speakText(classic+' '+treasure+' '+scoring);
+    speakText('Please play the Demo Modes from the main menu to learn all gameplay mechanics! Quick controls: Use arrow keys to move. Press W for "Where am I?". Press P for Path Replay. Press V to toggle visual modes.');
 }
 
 // ===== BOOT =====

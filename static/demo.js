@@ -135,15 +135,15 @@ const TREASURE_DEMO_STEPS = [
         afterEvent: 'WARNING! That intense alarm means you are right next to a deadly trap!'
     },
     {
-        title: '5 / 6 — Backing Away',
-        intro: 'If you step on a trap, the game is over. Do not move south again! Press the Up arrow key to safely back away.',
-        allowedKeys: ['ArrowUp'],
-        waitFor: 'move',
-        afterEvent: 'Phew, that was close! Always pay attention to the trap alarm.'
+        title: '5 / 6 — Falling In',
+        intro: 'Let\'s see what happens if you ignore the alarm. Press the Down arrow key again to step on the trap.',
+        allowedKeys: ['ArrowDown'],
+        waitFor: 'trap',
+        afterEvent: ''
     },
     {
         title: '6 / 6 — Free Play',
-        intro: 'To reach the goal in the bottom right, you must find another way around the trap. All controls are unlocked. Good luck!',
+        intro: 'As you heard, the trap sent you back to the start and was removed. Now, all controls are unlocked. Navigate to the goal in the bottom right. Good luck!',
         allowedKeys: null,
         waitFor: null,
         free: true
@@ -389,5 +389,15 @@ document.addEventListener('demo:treasure', () => {
         let msg = step.afterEvent || '';
         if (msg) setTimeout(() => speakText(msg), 400);
         setTimeout(() => advanceDemoStep(), msg ? 5000 : 8000); // Wait 8s for the built-in treasure speech
+    }
+});
+
+document.addEventListener('demo:trap', () => {
+    if (!demoActive) return;
+    let step = currentDemoSteps[demoStep];
+    if (step && step.waitFor === 'trap') {
+        let msg = step.afterEvent || '';
+        if (msg) setTimeout(() => speakText(msg), 400);
+        setTimeout(() => advanceDemoStep(), msg ? 5000 : 8000); // Wait 8s for the built-in trap speech
     }
 });
