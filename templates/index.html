@@ -21,20 +21,23 @@
         <div class="menu-item selected" id="opt-classic" data-index="0">
             <span>🎮 Classic Mode</span>
         </div>
-        <div class="menu-item" id="opt-random" data-index="1">
+        <div class="menu-item" id="opt-demo" data-index="1">
+            <span>🎓 Demo Mode</span>
+        </div>
+        <div class="menu-item" id="opt-random" data-index="2">
             <span>🎲 Random Maze</span>
         </div>
-        <div class="menu-item" id="opt-treasure" data-index="2">
+        <div class="menu-item" id="opt-treasure" data-index="3">
             <span>💎 Treasure Hunt</span>
         </div>
-        <div class="menu-item" id="opt-builder" data-index="3">
+        <div class="menu-item" id="opt-builder" data-index="4">
             <span>🛠️ Maze Builder</span>
         </div>
-        <div class="menu-item" id="opt-visual" data-index="4">
+        <div class="menu-item" id="opt-visual" data-index="5">
             <span>👁️ Toggle Visuals</span>
             <span id="visual-display">FULL</span>
         </div>
-        <div class="menu-item" id="opt-lang" data-index="5">
+        <div class="menu-item" id="opt-lang" data-index="6">
             <span>🌐 Language</span>
             <span id="lang-display">English</span>
         </div>
@@ -182,6 +185,15 @@
             <div class="hud-keys">[W] Where Am I? &nbsp;|&nbsp; [P] Path &nbsp;|&nbsp; [V] Visuals &nbsp;|&nbsp; [R] Treasures &nbsp;|&nbsp; [Esc] Quit</div>
         </div>
         <div id="maze-grid" class="maze-grid"></div>
+
+        <!-- Demo Mode tutorial banner -->
+        <div id="demo-banner" class="demo-banner" style="display:none;" aria-live="assertive" role="status">
+            <div class="demo-banner-inner">
+                <span class="demo-step-badge">🎓 TUTORIAL</span>
+                <p class="demo-step-title" id="demo-step-title"></p>
+                <p class="demo-step-desc" id="demo-step-desc"></p>
+            </div>
+        </div>
     </div>
 
     <!-- ===== GAME OVER ===== -->
@@ -196,5 +208,6 @@
     <script src="{{ url_for('static', filename='audio.js') }}"></script>
     <script src="{{ url_for('static', filename='game_core.js') }}"></script>
     <script src="{{ url_for('static', filename='game_input.js') }}"></script>
+    <script src="{{ url_for('static', filename='demo.js') }}"></script>
 </body>
 </html>

@@ -71,14 +71,22 @@ function setView(v){
 function updateVisuals(){let c=document.getElementById('game-view');if(c)c.className='game-container '+(['','blind-mode','pitch-black-mode'][visualMode]||'');}
 
 // ===== MENU =====
-const MENU_COUNT=6;
+const MENU_COUNT=7;
 function drawMenu(){
-    ['opt-classic','opt-random','opt-treasure','opt-builder','opt-visual','opt-lang'].forEach((id,i)=>{let el=document.getElementById(id);if(el)el.className='menu-item'+(i===menuIndex?' selected':'');});
+    ['opt-classic','opt-demo','opt-random','opt-treasure','opt-builder','opt-visual','opt-lang'].forEach((id,i)=>{let el=document.getElementById(id);if(el)el.className='menu-item'+(i===menuIndex?' selected':'');});
     if(document.getElementById('visual-display'))document.getElementById('visual-display').innerText=visualModes[visualMode];
     if(document.getElementById('lang-display'))document.getElementById('lang-display').innerText=langNames[gameLang];
 }
 function speakMenuOpt(){
-    const labels=['Classic Mode. Play through mazes from small to big.','Random Maze. A brand new maze every time.','Treasure Hunt. Find hidden treasures and avoid traps.','Maze Builder. Create custom mazes.','Toggle Visuals. Currently '+visualModes[visualMode],'Language. Currently '+langNames[gameLang]];
+    const labels=[
+        'Classic Mode. Play through mazes from small to big.',
+        'Demo Mode. A guided tutorial that teaches you all the sounds and controls.',
+        'Random Maze. A brand new maze every time.',
+        'Treasure Hunt. Find hidden treasures and avoid traps.',
+        'Maze Builder. Create custom mazes.',
+        'Toggle Visuals. Currently '+visualModes[visualMode],
+        'Language. Currently '+langNames[gameLang]
+    ];
     speakText(labels[menuIndex]);
 }
 const DIFF_OPTIONS=[{size:5,diff:'easy',label:'Easy, 5 by 5'},{size:7,diff:'medium',label:'Medium, 7 by 7'},{size:9,diff:'hard',label:'Hard, 9 by 9'},{size:10,diff:'hard',label:'Expert, 10 by 10'}];
