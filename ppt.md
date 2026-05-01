@@ -1,4 +1,4 @@
-# EchoSteps — Corrected Presentation Content (14 Slides, ~25 min)
+# EchoSteps — Corrected Presentation Content (15 Slides, ~25 min)
 
 > **Corrections applied based on Pratham's feedback:**
 > - Orientation Quiz removed as dedicated slide (it exists in code but de-emphasized)
@@ -96,7 +96,50 @@ The Core Problem:
 
 ---
 
-## Slide 4 — Target Audience
+## Slide 4 — Real-World Challenges & How EchoSteps Simulates Them
+
+### Content
+```
+Challenges Faced by Visually Impaired People
+& How EchoSteps Addresses Each One
+
+┌──────────────────────────────┬────────────────────────────────┬──────────────────────────┐
+│ Real-World Challenge         │ How EchoSteps Simulates It     │ Skill Learned            │
+├──────────────────────────────┼────────────────────────────────┼──────────────────────────┤
+│ "Where am I right now?"      │ Named coordinates announced    │ Absolute spatial          │
+│ No visual landmarks to       │ after every move:              │ anchoring — knowing       │
+│ orient from                  │ "Column C, row 3"              │ your position in space    │
+├──────────────────────────────┼────────────────────────────────┼──────────────────────────┤
+│ "Which direction am I        │ Compass direction on every     │ Cardinal orientation      │
+│ facing / moving?"            │ move: "Moved North"            │ — building a mental       │
+│                              │                                │ compass                  │
+├──────────────────────────────┼────────────────────────────────┼──────────────────────────┤
+│ "How do I get to a place     │ Music changes: calm when       │ Active audio-based        │
+│ I can't see?"                │ approaching target, tense      │ wayfinding — using        │
+│                              │ when moving away               │ sound to navigate         │
+├──────────────────────────────┼────────────────────────────────┼──────────────────────────┤
+│ "I need to visit multiple    │ Treasure Hunt: sequential      │ Multi-target spatial      │
+│ places (classroom, canteen,  │ named targets, each with a     │ memory — tracking         │
+│ bathroom)"                   │ distinct sound to follow       │ multiple destinations     │
+├──────────────────────────────┼────────────────────────────────┼──────────────────────────┤
+│ "There are dangers I can't   │ Traps with proximity warning   │ Hazard awareness —        │
+│ see (stairs, roads,          │ buzz. Stepping on trap resets   │ stop, listen, then        │
+│ obstacles)"                  │ you to start                   │ move cautiously           │
+├──────────────────────────────┼────────────────────────────────┼──────────────────────────┤
+│ "I'm in a new place I've     │ Randomized mazes — layout      │ Re-orientation —          │
+│ never been to before"        │ changes every session, start   │ adapting to unfamiliar    │
+│                              │ and goal are never the same    │ environments              │
+└──────────────────────────────┴────────────────────────────────┴──────────────────────────┘
+
+Every game mechanic maps directly to a real mobility challenge.
+EchoSteps is pre-mobility training disguised as play.
+```
+
+### 📸 Image: None needed — the table IS the visual
+
+---
+
+## Slide 5 — Target Audience
 
 ### Content
 ```
@@ -131,7 +174,7 @@ Source: WHO World Report on Vision, 2019
 
 ---
 
-## Slide 5 — Objectives
+## Slide 6 — Objectives
 
 ### Content
 ```
@@ -167,7 +210,7 @@ Design Philosophy:
 
 ---
 
-## Slide 6 — Our Solution: EchoSteps at a Glance
+## Slide 7 — Our Solution: EchoSteps at a Glance
 
 ### Content
 ```
@@ -203,7 +246,7 @@ Zero cost. No database. No internet for gameplay.
 
 ---
 
-## Slide 7 — How the Game Works
+## Slide 8 — How the Game Works
 
 ### Content
 ```
@@ -238,7 +281,7 @@ Spatial Awareness Keys:
 
 ---
 
-## Slide 8 — Treasure Hunt: Sequential Target Tracking
+## Slide 9 — Treasure Hunt: Sequential Target Tracking
 
 ### Content
 ```
@@ -280,7 +323,7 @@ What This Trains:
 
 ---
 
-## Slide 9 — Maze Builder: Accessible to Visually Impaired Users
+## Slide 10 — Maze Builder: Accessible to Visually Impaired Users
 
 ### Content
 ```
@@ -324,7 +367,7 @@ Research backing:
 
 ---
 
-## Slide 10 — Iterative Design: 3 Feedback Cycles
+## Slide 11 — Iterative Design: 3 Feedback Cycles
 
 ### Content
 ```
@@ -368,7 +411,7 @@ Final Product: 3 game modes + accessible builder + 7 sound files
 
 ---
 
-## Slide 11 — What Makes Us Different
+## Slide 12 — What Makes Us Different
 
 ### Content
 ```
@@ -406,7 +449,7 @@ How EchoSteps Differs from Existing Audio Games for the Blind
 
 ---
 
-## Slide 12 — Live Demo
+## Slide 13 — Live Demo
 
 ### Content
 ```
@@ -428,7 +471,7 @@ How EchoSteps Differs from Existing Audio Games for the Blind
 
 ---
 
-## Slide 13 — Limitations, Learnings & Future Work
+## Slide 14 — Limitations, Learnings & Future Work
 
 ### Content
 ```
@@ -475,7 +518,7 @@ Future Work (Research-Backed):
 
 ---
 
-## Slide 14 — Thank You
+## Slide 15 — Thank You
 
 ### Content
 ```
@@ -500,15 +543,15 @@ GitHub: github.com/aadityajoshi205/Global_Maze_game
 
 ## Visual Asset Summary
 
-Only **4 slides** need images:
+Only **6 slides** need images:
 
 | Slide | What Image | How to Get |
 |---|---|---|
 | 1 (Title) | Main menu screenshot | Run app → screenshot |
 | 2 (Motivation) | Statistics infographic (2.2B / 12M / 85%) | Create in Canva/PPT |
 | 3 (Understanding O&M) | Route vs Survey diagram | Create in PPT — arrows vs grid |
-| 6 (Solution) | Main menu showing all 7 options | Run app → screenshot |
-| 8 (Treasure Hunt) | Treasure Hunt gameplay with HUD | Play game → screenshot |
-| 9 (Maze Builder) | Builder with keyboard cursor visible | Open builder → screenshot |
+| 7 (Solution) | Main menu showing all 7 options | Run app → screenshot |
+| 9 (Treasure Hunt) | Treasure Hunt gameplay with HUD | Play game → screenshot |
+| 10 (Maze Builder) | Builder with keyboard cursor visible | Open builder → screenshot |
 
-Slides 4, 5, 7, 10, 11, 12, 13, 14 = **NO images** (text-only, cleaner)
+Slides 4, 5, 6, 8, 11, 12, 13, 14, 15 = **NO images** (text-only, cleaner)
