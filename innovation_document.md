@@ -8,9 +8,9 @@ This document details every unique feature implemented in EchoSteps and explains
 
 ### What We Built
 Every cell in the maze has a **human-readable coordinate** composed of a column letter (A–J) and a row number (1–10). The coordinate is:
-- **Spoken aloud** after every single move the player makes.
+- **Spoken aloud** after every move, prefixed with **compass direction**: *"Moved North. Now at C, 3."*
 - **Announced at game start** for both start and goal positions.
-- **Queryable at any time** by pressing `W` ("Where Am I?").
+- **Queryable at any time** by pressing `W` ("Where Am I?") — also reports distance to goal and nearest treasure.
 - **Visible in the Maze Builder** for teachers to reference when designing.
 
 ### Why This Is Innovative
@@ -30,7 +30,29 @@ This is a critical gap in existing tools. GPS-based navigation says "turn left i
 
 ---
 
-## 2. Randomized Start & Goal Positions
+## 2. Compass Direction + Path Replay (Spatial Cognition Suite)
+
+### What We Built
+Every movement announces the **cardinal compass direction** — North, South, East, West — alongside the coordinate:
+> *"Moved North. Now at C, 3."*
+
+Additionally, pressing `P` triggers a **Path Replay** — the complete sequence of compass moves is spoken aloud:
+> *"Your path: North, North, East, South, East, East."*
+
+### Why This Is Innovative
+**No audio game combines named coordinates with directional vocabulary and full path replay.**
+
+Standard O&M training teaches cardinal directions as a foundation. By coupling compass directions with named coordinates, EchoSteps creates a **dual-encoding** of space: the child simultaneously learns "I moved North" (direction) and "I am now at C,3" (position). Cognitive psychology research shows that **dual-coded spatial information** (direction + place) leads to significantly stronger mental maps than either alone.
+
+The Path Replay feature teaches **route summarization** — a skill where the child can recall and verbalize the sequence of turns taken. This directly maps to real-world abilities like giving someone directions to your classroom.
+
+**References:**
+- Paivio, A. (1991). *Dual Coding Theory: Retrospect and current status.* Canadian Journal of Psychology, 45(3), 255-287.
+- Ungar, S., Blades, M., & Spencer, C. (1997). *Strategies for knowledge acquisition from cartographic maps by blind and visually impaired adults.* The Cartographic Journal, 34(2), 93-110.
+
+---
+
+## 3. Randomized Start & Goal Positions
 
 ### What We Built
 Instead of always starting at the top-left corner (0,0) and ending at the bottom-right (N-1, N-1), EchoSteps:
@@ -48,84 +70,112 @@ By randomizing positions and announcing them, we force **genuine spatial plannin
 - "I start at B,7 and need to reach H,2 — that's far to the right and upward."
 - Every single playthrough is a fresh orientation challenge.
 
-This mirrors real-world scenarios where a child arrives at an *unfamiliar entrance* of a known building and must re-orient from a new starting position — a skill called **re-orientation** in O&M literature that is rarely trained digitally.
+This mirrors real-world scenarios where a child arrives at an *unfamiliar entrance* of a known building and must re-orient — a skill called **re-orientation** in O&M literature that is rarely trained digitally.
 
 **References:**
 - Giudice, N. A. (2018). *Navigating without vision: Principles of blind spatial cognition.* In D. Montello (Ed.), Handbook of Behavioral and Cognitive Geography. [Link](https://doi.org/10.4337/9781784717544.00024)
 
 ---
 
-## 3. Dual Maze Generation: Random + Teacher's Manual Builder
+## 4. Dual Maze Generation: Random + Teacher's Manual Builder
 
 ### What We Built
 
-#### 3A. Random Maze Generation (Backend)
+#### 4A. Random Maze Generation (Backend)
 - Fully algorithmic **randomized DFS maze generation** running on the Flask backend.
 - **Difficulty control**: Easy (opens extra paths), Medium (standard DFS), Hard (closes non-critical paths).
 - Called via `/api/generate?size=7&difficulty=medium` — no hardcoded mazes needed.
 - Guarantees solvability by construction + BFS verification.
 
-#### 3B. Teacher's Visual Maze Builder
+#### 4B. Teacher's Visual Maze Builder
 - A **point-and-click grid editor** where a sighted teacher/parent can:
   - Select grid size (4×4 to 10×10)
-  - Toggle cells between Wall / Path / Start / Goal / Treasure / Trap using tool buttons
-  - See coordinate labels on every cell for reference
-  - **Validate** the maze (server-side BFS check ensures solvability before play)
-  - **Play the maze** immediately in audio mode
+  - Toggle cells between Wall / Path / Start / Goal / Treasure / Trap / **Landmark** using tool buttons
+  - **Keyboard-accessible cursor** (arrow keys move cursor, Space cycles cell type) — TTS announces cell type
+  - **Text Command Interface**: Teachers can type commands like `WALL C4`, `TREASURE E7 gold-coin`, `LANDMARK D3 fountain`
+  - **Validate** the maze (server-side BFS check + estimated move count)
+  - **Preview Walk** the maze before sharing
   - **Copy maze as JSON** to clipboard for sharing with other teachers
   - **Load maze from JSON** pasted by another teacher
 
 ### Why This Is Innovative
-**No existing audio game provides a teacher-authoring tool.**
+**No existing audio game provides a teacher-authoring tool with multiple input modalities.**
 
-Current audio maze games are *products* — they ship with a fixed set of levels designed by the developer. If a teacher wants to create a specific spatial challenge (e.g., mimicking the layout of their school corridor), they cannot.
-
-EchoSteps transforms from a *game* into a **pedagogical platform**:
+Current audio maze games are *products* — they ship with a fixed set of levels designed by the developer. EchoSteps transforms from a *game* into a **pedagogical platform**:
 - An O&M instructor can design a maze that mirrors the student's real environment.
-- Difficulty can be increased progressively week-by-week.
+- The **text command interface** enables teachers who are themselves visually impaired to build mazes.
 - The JSON share mechanism allows **curriculum exchange** between teachers at zero technical cost.
-- The solvability validator prevents frustrating unsolvable mazes.
+- The solvability validator with **estimated move count** helps teachers gauge appropriate difficulty.
 
-This is directly inspired by the **scaffolded learning** principle in education — the teacher controls the complexity, not the developer.
+This is directly inspired by the **scaffolded learning** principle — the teacher controls the complexity, not the developer.
 
 **References:**
-- Vygotsky, L. S. (1978). *Mind in society: The development of higher psychological processes.* Harvard University Press. (Concept of Zone of Proximal Development and scaffolding.)
+- Vygotsky, L. S. (1978). *Mind in society: The development of higher psychological processes.* Harvard University Press. (Zone of Proximal Development and scaffolding.)
 - Sánchez, J., & Sáenz, M. (2010). *Metro Navigation for the Blind.* Computers & Education, 55(3), 970-981.
 
 ---
 
-## 4. Treasure Hunt Mode with Proximity Audio & Trap Reset
+## 5. Treasure Hunt Mode with Named Treasures, Proximity Audio & Traps
 
 ### What We Built
 A completely new game mode layered on top of the maze:
-- **Treasures**: Multiple collectible items placed at random walkable cells. Each emits a proximity audio cue (Web Audio API oscillator tone) that gets louder as the player approaches (within 3-cell Manhattan distance).
-- **Traps**: Hazard cells that, when stepped on, play a harsh buzzer and **reset the player to the start position**.
-- **Multi-target objective**: The player must collect *all* treasures before the goal unlocks. Reaching the goal early triggers a reminder: "You reached the goal, but there are still 2 treasures to find!"
-- **Children-friendly TTS**: "Treasure collected! 2 remaining!" / "Oops! You hit a trap! Back to the start!"
+- **Named Treasures**: Each treasure has a unique name (Gold coin, Silver key, Ruby, Emerald, Diamond) and a **distinct sound signature** — Gold coins ring a bell, Silver keys chime, Rubies hum deep.
+- **Proximity Audio**: Each treasure type emits its own frequency. Volume is inversely proportional to distance (`0.35 / dist`). Players learn to distinguish treasures by their sonic identity.
+- **Trap Proximity Warning**: Traps emit a harsh sawtooth buzz when the player is 1 cell away — a warning before the penalty hits.
+- **Traps**: Reset player to start with a dramatic falling-tone buzzer.
+- **Multi-target objective**: All treasures must be collected before the goal unlocks.
+- **Recommended collection order**: At game start, a greedy nearest-neighbor heuristic suggests the best order.
+- **Children-friendly TTS**: *"Gold coin collected! 1 of 3 done. 2 remaining!"*
 - **Teacher placement**: In Maze Builder mode, teachers can manually place treasures and traps.
 
 ### Sound Design (Web Audio API — Replaceable)
-| Sound | Function Name | Description | File Name for Replacement |
+| Sound | Frequency | Waveform | Replace With |
 |---|---|---|---|
-| Treasure Chime | `playTreasureChime()` | Bright ascending 3-note sine tone (880→1174→1318 Hz) | `treasure_chime.wav` |
-| Trap Buzzer | `playTrapBuzzer()` | Harsh low sawtooth wave (110 Hz, 0.5s) | `trap_buzzer.wav` |
-| Treasure Proximity | `playTreasureProximity(dist)` | Soft triangle wave pulse (660 Hz), volume inversely proportional to distance | `treasure_ambient.wav` |
+| Gold coin chime | 1047→1319→1568 Hz | sine | `gold_coin_chime.wav` |
+| Silver key chime | 880→1175 Hz | triangle | `silver_key_chime.wav` |
+| Ruby chime | 330→440 Hz | sine (deep) | `ruby_chime.wav` |
+| Emerald chime | 660→880→1047 Hz | triangle | `emerald_chime.wav` |
+| Diamond chime | 1175→1397→1760 Hz | sine (bright) | `diamond_chime.wav` |
+| Trap buzzer | 90 Hz + 113 Hz | sawtooth + square | `trap_buzzer.wav` |
+| Treasure proximity | Type-dependent | Type-dependent | `treasure_proximity.wav` |
+| Trap proximity | 95 Hz | sawtooth | `trap_proximity.wav` |
 
 ### Why This Is Innovative
-**No existing audio maze game combines multi-target collection with punitive spatial hazards.**
+**No existing audio maze game combines named multi-target collection with distinct sonic identities and punitive hazards.**
 
-Standard maze games have a single objective: reach the exit. This trains only *pathfinding*. Real-world mobility involves:
-1. **Multi-target memory**: "The classroom is left, the cafeteria is ahead, the bathroom is behind me." A child must track multiple spatial locations simultaneously.
-2. **Hazard awareness**: Staircases, road crossings, and obstacles require constant spatial vigilance — not just route-following.
-
-Treasure Hunt trains both skills in a single ludic loop:
-- The proximity audio teaches **active listening and distance estimation** — the child must decide "is this treasure getting closer or farther?"
-- The trap reset teaches **caution and spatial hazard memory** — after being reset once, the child remembers where the trap was and avoids it.
-- The multi-target collection prevents the "beeline to exit" strategy, forcing comprehensive exploration and spatial mapping.
+Standard maze games have a single objective: reach the exit. Treasure Hunt trains:
+1. **Multi-target spatial memory**: Tracking the locations of multiple distinct audio sources.
+2. **Sound discrimination**: Learning that "the bright ringing sound is the Gold coin, the deep hum is the Ruby."
+3. **Hazard awareness**: The trap proximity buzz teaches the child to stop and think before moving, mirroring O&M "danger zone" awareness.
 
 **References:**
-- Connors, E. C., et al. (2014). *Virtual environments for the transfer of navigation skills in the blind: A comparison of directed and free exploration.* Frontiers in Human Neuroscience, 8, 223. [Link](https://doi.org/10.3389/fnhum.2014.00223)
+- Connors, E. C., et al. (2014). *Virtual environments for the transfer of navigation skills in the blind.* Frontiers in Human Neuroscience, 8, 223. [Link](https://doi.org/10.3389/fnhum.2014.00223)
 - Sánchez, J., & Maureira, E. (2007). *Towards a Haptic-Audio Game for Training Cognitive Abilities in Blind Children.* ASSETS '07.
+
+---
+
+## 8. Multi-Language Support (Hindi + English)
+
+### What We Built
+The game supports **English and Hindi** TTS. All game announcements, including coordinates, directions, and treasure names, are translated. Language is switchable from the main menu.
+
+### Why This Is Innovative (Global South Context)
+Most audio accessibility games are English-only. By supporting **Hindi**, EchoSteps directly serves the **Indian subcontinent** — home to the world's largest population of visually impaired people (approximately 12 million). The language toggle makes the game usable in Indian schools and NGOs serving blind children who may not understand English.
+
+---
+
+## 9. Comprehensive Scoring with Move Tracking
+
+### What We Built
+The scoring system penalizes time, moves, and wall bumps:
+```
+score = max(0, 1000 - (seconds × 5) - (wall_bumps × 10) - move_count)
+```
+
+The game-over screen shows: time, total moves, wall bumps, and the first 12 directions of the path taken.
+
+### Why This Is Innovative
+By tracking **wall bumps** separately from moves, EchoSteps provides a nuanced measure of spatial awareness. A child who reaches the goal in many moves but zero bumps has good obstacle awareness; one who reaches it quickly but with many bumps is rushing without spatial awareness. This dual metric gives teachers **diagnostic insight** into the child's navigation profile.
 
 ---
 
@@ -133,11 +183,15 @@ Treasure Hunt trains both skills in a single ludic loop:
 
 | Feature | What Exists Today | What EchoSteps Does Differently |
 |---|---|---|
-| **Coordinate System** | Anonymous grids, relative directions only | Named A,1–J,10 grid with absolute position announcements |
+| **Coordinate System** | Anonymous grids, relative directions only | Named A,1–J,10 grid with absolute position + compass direction |
+| **Spatial Cognition** | None | Path Replay (P key), Orientation Quiz, Landmark proximity |
 | **Start/Goal** | Fixed top-left → bottom-right | Randomized every game with pre-announcement |
-| **Level Design** | Developer-fixed levels shipped with the game | Random generation + Teacher-authored mazes with JSON sharing |
-| **Game Objective** | Single target: reach the exit | Multi-target treasure collection + trap hazard avoidance |
-| **Target Audience** | General accessibility | Specifically designed for children's O&M pre-training with scaffolded difficulty |
+| **Level Design** | Developer-fixed levels | Random generation + Teacher-authored mazes with JSON sharing + text commands |
+| **Game Objective** | Single target: reach the exit | Named multi-target treasure collection + trap hazard avoidance |
+| **Sound Design** | Generic beeps | Distinct sonic signatures per treasure type with proximity scaling |
+| **Language** | English only | English + Hindi |
+| **Assessment** | None | Built-in Orientation Quiz + scored wall-bump / move metrics |
+| **Target Audience** | General accessibility | Specifically designed for children's O&M pre-training |
 | **Pedagogical Role** | Entertainment only | Platform for O&M curriculum design by instructors |
 
 ---
