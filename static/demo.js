@@ -106,14 +106,14 @@ const TREASURE_DEMO_LEVEL = {
 
 const TREASURE_DEMO_STEPS = [
     {
-        title: '1 / 6 — Treasure Hunting',
+        title: '1 / 5 — Treasure Hunting',
         intro: 'Welcome to the Treasure Hunt Demo! In this mode, you must collect all treasures before the exit opens.',
         allowedKeys: [],
         waitFor: null,
         autoAdvanceMs: 6000
     },
     {
-        title: '2 / 6 — Tracking Treasures',
+        title: '2 / 5 — Tracking Treasures',
         intro: 'The correct and wrong direction sounds will now guide you to the nearest treasure instead of the goal. Press the Right arrow key twice to move east.',
         allowedKeys: ['ArrowRight'],
         waitFor: 'position',
@@ -121,28 +121,21 @@ const TREASURE_DEMO_STEPS = [
         afterEvent: 'Good! You are on the right path.'
     },
     {
-        title: '3 / 6 — Collecting',
+        title: '3 / 5 — Collecting',
         intro: 'Now press Right two more times to grab the treasure!',
         allowedKeys: ['ArrowRight'],
         waitFor: 'treasure',
         afterEvent: ''
     },
     {
-        title: '4 / 6 — Danger!',
-        intro: 'Now let\'s head to the exit. Press the Down arrow key to move south.',
-        allowedKeys: ['ArrowDown'],
-        waitFor: 'trap-proximity',
-        afterEvent: 'WARNING! That intense alarm means you are right next to a deadly trap!'
-    },
-    {
-        title: '5 / 6 — Falling In',
-        intro: 'Let\'s see what happens if you ignore the alarm. Press the Down arrow key again to step on the trap.',
+        title: '4 / 5 — Hidden Traps',
+        intro: 'Now let\'s head to the exit. Press the Down arrow key twice to move south. Watch your step, there may be hidden traps!',
         allowedKeys: ['ArrowDown'],
         waitFor: 'trap',
         afterEvent: ''
     },
     {
-        title: '6 / 6 — Free Play',
+        title: '5 / 5 — Free Play',
         intro: 'As you heard, the trap sent you back to the start and was removed. Now, all controls are unlocked. Navigate to the goal in the bottom right. Good luck!',
         allowedKeys: null,
         waitFor: null,

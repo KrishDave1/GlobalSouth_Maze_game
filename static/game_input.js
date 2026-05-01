@@ -89,7 +89,7 @@ function updateBuilderModeDisplay(){
 }
 
 // ===== MIT Roadmap: Grid summary on demand =====
-function announceBuilderSummary(){
+function announceBuilderSummary(appendMsg = ''){
     let walls=0,paths=0;
     for(let r=0;r<builderSize;r++)for(let c=0;c<builderSize;c++){
         if(builderMaze[r][c]===0)walls++;else paths++;
@@ -99,6 +99,7 @@ function announceBuilderSummary(){
         'Goal at column '+String.fromCharCode(65+builderGoal[1])+', row '+(builderGoal[0]+1)+'. '+
         builderTreasures.length+' treasures. '+builderTraps.length+' traps. '+
         paths+' paths, '+walls+' walls.';
+    if (appendMsg) msg += ' ' + appendMsg;
     speakText(msg);
     let statusEl=document.getElementById('builder-status');
     if(statusEl)statusEl.innerText=msg;
@@ -203,10 +204,7 @@ document.body.addEventListener('keydown',e=>{
             else if(menuIndex===5){
                 initBuilder(builderSize);setView('BUILDER');setupBuilder();
                 setTimeout(()=>{
-                    announceBuilderSummary();
-                    setTimeout(()=>{
-                        speakText('Press H for help anytime. Arrow keys to explore. E to toggle edit mode. Number keys 1 through 6 to select tools.');
-                    },3000);
+                    announceBuilderSummary('Press H for more information anytime. Arrow keys to explore. E to toggle edit mode. Number keys 1 through 6 to select tools.');
                 },500);
             }
             else if(menuIndex===6){visualMode=(visualMode+1)%3;drawMenu();speakText('Visuals '+visualModes[visualMode]);}
@@ -352,11 +350,7 @@ document.body.addEventListener('keydown',e=>{
                     document.getElementById('move-count').innerText=moveCount;
                     moveHistory.push(dirName(dr,dc));
                     playBg(newD>oldD?'wrong':'correct');
-                    // proximity cues — only pulse for traps
-                    if(gameMode==='treasure'){
-                        let nearTrap=(currentLevel.traps||[]).some(t=>manhattanDist(playerPos,[t.r,t.c])===1);
-                        if(nearTrap){playTrapProximity(1);document.dispatchEvent(new CustomEvent('demo:trap-proximity'));}
-                    }
+                    // removed proximity cues
                     let hitIntersection=isIntersection(maze,nr,nc);
                     if(hitIntersection)playIntersection();
                     checkLandmarks(nr,nc);

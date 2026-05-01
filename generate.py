@@ -37,14 +37,9 @@ def generate_maze(size, difficulty='medium'):
                         maze[r][c] = 1
                         break
     elif difficulty == 'hard':
-        # Add a few extra walls on non-critical paths
-        for _ in range(size):
-            r, c = random.randint(1, R-2), random.randint(1, C-2)
-            if maze[r][c] == 1:
-                adj_paths = sum(1 for dr, dc in [(-1,0),(1,0),(0,-1),(0,1)]
-                                if 0 <= r+dr < R and 0 <= c+dc < C and maze[r+dr][c+dc] == 1)
-                if adj_paths >= 3:
-                    maze[r][c] = 0
+        # Adding walls to a perfect maze breaks connectivity and creates unreachable areas.
+        # A perfect maze is already a spanning tree (hard), so we leave it as is.
+        pass
 
     return maze
 
@@ -105,8 +100,21 @@ def random_start_goal(maze):
 
 def place_treasures_and_traps(maze, start, goal, num_treasures=3, num_traps=2):
     """Place treasures and traps on walkable cells (never on start or goal)."""
-    cells = find_walkable_cells(maze)
-    available = [c for c in cells if c != list(start) and c != list(goal)]
+    # Only consider cells that are reachable from the start position
+    rows, cols = len(maze), len(maze[0])
+    reachable = set()
+    queue = [tuple(start)]
+    reachable.add(tuple(start))
+    
+    while queue:
+        r, c = queue.pop(0)
+        for dr, dc in [(-1,0),(1,0),(0,-1),(0,1)]:
+            nr, nc = r+dr, c+dc
+            if 0 <= nr < rows and 0 <= nc < cols and maze[nr][nc] == 1 and (nr, nc) not in reachable:
+                reachable.add((nr, nc))
+                queue.append((nr, nc))
+                
+    available = [list(pos) for pos in reachable if list(pos) != list(start) and list(pos) != list(goal)]
     random.shuffle(available)
 
     num_treasures = min(num_treasures, len(available))

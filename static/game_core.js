@@ -262,17 +262,20 @@ function announceWhereAmI(){
 
 // ===== REMAINING TREASURES (R key) =====
 function announceRemainingTreasures(){
-    if(gameMode!=='treasure'){speakText('There are no treasures in this mode.');return;}
-    let remaining=treasureSequence.slice(sequenceIndex);
-    if(remaining.length===0){
-        speakText('All treasures collected! Follow the music to the exit.');
-        return;
+    let goalC = coordToName(currentLevel.goal[0], currentLevel.goal[1]);
+    if (gameMode === 'treasure') {
+        let remaining = treasureSequence.slice(sequenceIndex);
+        if (remaining.length === 0) {
+            speakText('All treasures collected! The goal is at ' + goalC + '.');
+        } else {
+            let nextT = remaining[0];
+            let tCoord = coordToName(nextT.r, nextT.c);
+            let msg = 'Your current target is ' + nextT.name + ' at ' + tCoord + '. ' + remaining.length + ' treasure' + (remaining.length > 1 ? 's' : '') + ' remaining.';
+            speakText(msg);
+        }
+    } else {
+        speakText('The goal is at ' + goalC + '.');
     }
-    // Only reveal names, not coordinates — player must follow audio
-    let names=remaining.map(t=>t.name);
-    let msg='You still need: '+names.join(', then ')+'.';
-    if(!goalRevealed)msg+=' The exit is hidden until all are found.';
-    speakText(msg);
 }
 
 // ===== PATH REPLAY =====
