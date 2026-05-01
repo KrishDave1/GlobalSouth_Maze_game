@@ -374,5 +374,5 @@ function speakRules(){
 
 // ===== BOOT =====
 drawMenu();
-speakText('Main Menu Loaded. Use arrow keys to navigate. Press R for rules.');
+speakText('Welcome to EchoSteps, a sound-based maze navigation game. Use the Up and Down arrow keys to toggle between menu options, and press Enter to select. During the game, use arrow keys to move. Press W to hear your current position, V to toggle visual modes, P for path replay, and Escape to return to the menu at any time. Press R now to hear the full rules.');
 document.body.focus();

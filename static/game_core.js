@@ -42,7 +42,7 @@ function manhattanDist(a,b){return Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1]);}
 function dirName(dr,dc){if(dr===-1)return'North';if(dr===1)return'South';if(dc===1)return'East';return'West';}
 
 // ===== INIT =====
-document.body.addEventListener('click',()=>{if(gameState==='MENU')speakText('Welcome to EchoSteps! Use arrow keys to navigate the menu.');},{once:true});
+document.body.addEventListener('click',()=>{if(gameState==='MENU')speakText('Welcome to EchoSteps, a sound-based maze navigation game. Use the Up and Down arrow keys to toggle between menu options, and press Enter to select. During the game, use arrow keys to move. Press W to hear your current position, V to toggle visual modes, P for path replay, and Escape to return to the menu at any time. Press R now to hear the full rules.');},{once:true});
 fetch('/api/levels').then(r=>r.json()).then(d=>{LEVELS=d;});
 
 // ===== MAZE HELPERS =====
@@ -213,7 +213,7 @@ function checkTrap(r,c){
     let tIdx = (currentLevel.traps||[]).findIndex(t=>t.r===r&&t.c===c);
     if(tIdx !== -1){
         playFallingTrap();
-        speakText('Ah! You fell through a trap hole! You have landed back at the start. The trap is now gone.');
+        speakText('Ah! You fell through a trap hole! You have landed back at the start. The trap has been removed.');
         playerPos=[...currentLevel.start];
         currentLevel.traps.splice(tIdx, 1);
         drawMaze();return true;
@@ -299,7 +299,7 @@ function finishGame(){
         setView('GAMEOVER');diffIndex++;transitionTimeout=setTimeout(()=>startClassicGame(),5000);
     }else{
         document.getElementById('game-over-text').innerText=gameMode==='treasure'?'All Treasures Found!':'You Beat The Game!';
-        speakText('Amazing! Score: '+score+'. Moves: '+moveCount+'. Bumps: '+wallBumps+'. You are a champion!');
+        speakText('Amazing! Score: '+score+'. Moves: '+moveCount+'. Bumps: '+wallBumps+'. You are a champion! Press Enter to exit the game over page and return to the main menu.');
         setView('GAMEOVER');if(gameMode==='classic')diffIndex=0;
     }
 }
